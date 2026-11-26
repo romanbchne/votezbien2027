@@ -1,3 +1,7 @@
+## V7.10.7 — correctif d’affichage
+
+- Correction de l’étiquette du nombre d’enquêtes dans la moyenne des sondages ; cache hors ligne renouvelé.
+
 ## V7.10.6 — 26 novembre 2026
 
 - Actualisation des notices de sondage, des moyennes descriptives, des tendances hebdomadaires sur trois mois et des duels documentés.
