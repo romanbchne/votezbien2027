@@ -1,3 +1,9 @@
+## V7.10.6 — 26 novembre 2026
+
+- Actualisation des notices de sondage, des moyennes descriptives, des tendances hebdomadaires sur trois mois et des duels documentés.
+- Mise à jour des candidatures, retraits, échéances électorales, sources de programmes et codages documentés ; aucun résultat de quiz n’est fabriqué pour les personnalités insuffisamment codées.
+- Canonicales, sitemap et robots vérifiés ; cache hors ligne invalidé.
+
 ## V7.10.5 — bouton de propositions dans chaque fiche de thème
 
 - Ajout d’un bouton visible dans chaque fiche candidat pour ouvrir les idées et réformes documentées du thème courant. Le nom reste également cliquable.
