@@ -796,7 +796,17 @@
     }
     const waves = POLLS.waves || [];
     const duels = POLLS.secondRoundDuels || [];
-    const sumOk = waves.every(w => Array.isArray(w.results) && w.results.length > 0 && w.results.every(r => typeof r.score === 'number' && r.score >= 0 && r.score <= 60));
+    const validPublishedPollValue = function(r) {
+      if (typeof r.score === 'number') return r.score >= 0 && r.score <= 60;
+      if (r.score !== null || typeof r.displayScore !== 'string') return false;
+      const match = r.displayScore.trim().match(/^[<>≤≥≈]?\s*(\d+(?:[,.]\d+)?)(?:\s*[–-]\s*(\d+(?:[,.]\d+)?))?$/);
+      if (!match) return false;
+      const low = Number(match[1].replace(',', '.'));
+      const high = match[2] ? Number(match[2].replace(',', '.')) : low;
+      return low >= 0 && low <= 60 && high >= low && high <= 60;
+    };
+    // Les fourchettes publiées restent des fourchettes : l’audit les valide sans fabriquer de valeur centrale.
+    const sumOk = waves.every(w => Array.isArray(w.results) && w.results.length > 0 && w.results.every(validPublishedPollValue));
     if (!sumOk) {
       findings.push({ level: 'error', axis: 'traceability', title: 'Valeur de sondage incohérente dans une vague', message: 'Vérifier les résultats publiés.' });
     }

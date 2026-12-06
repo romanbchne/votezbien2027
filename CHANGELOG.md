@@ -1,3 +1,8 @@
+## V7.10.9 — prise en charge des fourchettes dans l’audit
+
+- L’audit de cohérence accepte les valeurs publiées en fourchette ou en approximation sans les transformer en score unique ; les limites restent vérifiées.
+- Cache hors ligne renouvelé.
+
 ## V7.10.8 — actualisation au 6 décembre 2026
 
 - Mise à jour des sondages publiés jusqu’au 6 décembre, de leurs sources, des moyennes descriptives et des graphiques hebdomadaires sur trois mois. Les fourchettes multi-scénarios restent des fourchettes et ne sont pas moyennées.
