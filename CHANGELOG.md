@@ -1,3 +1,11 @@
+## V7.10.8 — actualisation au 6 décembre 2026
+
+- Mise à jour des sondages publiés jusqu’au 6 décembre, de leurs sources, des moyennes descriptives et des graphiques hebdomadaires sur trois mois. Les fourchettes multi-scénarios restent des fourchettes et ne sont pas moyennées.
+- Actualisation des retraits, annonces de campagne, informations de programme et statuts à la date du jour ; les propositions écologistes–LFI sont signalées comme non ratifiées.
+- Ajout des sources récentes aux fiches et aux graphiques ; les valeurs de scoring du quiz ne sont pas recalculées sur des hypothèses non confirmées.
+- Date affichée et cache hors ligne renouvelés.
+- Canonicales et robots déjà cohérents avec l’hôte www ; sitemap conservé en URLs canoniques et date de mise à jour renseignée pour la page d’accueil.
+
 ## V7.10.7 — correctif d’affichage
 
 - Correction de l’étiquette du nombre d’enquêtes dans la moyenne des sondages ; cache hors ligne renouvelé.

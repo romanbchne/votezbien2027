@@ -1041,6 +1041,7 @@
       });
     });
     svg += '</svg>';
+    const sourceLinks = (dataset.sources && dataset.sources.length ? dataset.sources : (dataset.source ? [{label:'notices officielles des enquêtes',url:dataset.source}] : [])).map(function(source) { return '<a href="' + source.url + '" target="_blank" rel="noopener">' + source.label + '</a>'; }).join(' · ');
     let legend = '<ul class="poll-trend-legend">';
     dataset.series.forEach(function(series) {
       let latestIndex = series.values.length - 1;
@@ -1062,7 +1063,7 @@
       table += '</tr>';
     });
     table += '</tbody></table></div>';
-    return '<section class="poll-trend-card" aria-labelledby="' + id + '-heading"><h3 id="' + id + '-heading">' + dataset.title + '</h3><p class="confidence-note">' + dataset.note + ' <a href="' + dataset.source + '" target="_blank" rel="noopener">Voir les notices à la Commission des sondages</a></p><div class="poll-trend-scroll">' + svg + '</div>' + legend + table + '<p class="confidence-note poll-trend-source">Source et détail des résultats : <a href="' + dataset.source + '" target="_blank" rel="noopener">notices officielles des enquêtes</a></p></section>';
+    return '<section class="poll-trend-card" aria-labelledby="' + id + '-heading"><h3 id="' + id + '-heading">' + dataset.title + '</h3><p class="confidence-note">' + dataset.note + '</p><div class="poll-trend-scroll">' + svg + '</div>' + legend + table + '<p class="confidence-note poll-trend-source">Sources et détail des résultats : ' + sourceLinks + '</p></section>';
   }
 
   function renderPolls() {
@@ -1086,7 +1087,7 @@
         html += '<article class="duel-card"><h3>' + d.duel + '</h3><div class="duel-spread">Moyenne de ' + d.waves + (d.waves > 1 ? ' enquêtes' : ' enquête') + ' · écart de ' + gap.toLocaleString('fr-FR') + ' points</div><div class="duel-bars-wrap" style="--color-a:' + d.candidateA.color + '; --color-b:' + d.candidateB.color + '"><div class="duel-bar-a" style="width:' + d.candidateA.score + '%"></div><div class="duel-bar-b" style="width:' + d.candidateB.score + '%"></div></div><div class="duel-labels"><span style="color:' + d.candidateA.color + '">' + d.candidateA.name + ' : ' + Number(d.candidateA.score).toLocaleString('fr-FR') + ' %</span><span style="color:' + d.candidateB.color + '">' + d.candidateB.name + ' : ' + Number(d.candidateB.score).toLocaleString('fr-FR') + ' %</span></div>';
         if (d.detail && d.detail.length) {
           html += '<details class="duel-detail"><summary>Comparer les deux mesures</summary><ul>';
-          d.detail.forEach(function(x) { html += '<li><span>' + x.institute + '</span><span>' + x.date + '</span><strong>' + x.a + ' – ' + x.b + '</strong><a href="' + x.notice + '" target="_blank" rel="noopener">notice</a></li>'; });
+          d.detail.forEach(function(x) { html += '<li><span>' + x.institute + '</span><span>' + x.date + '</span><strong>' + x.a + ' – ' + x.b + '</strong><a href="' + x.notice + '" target="_blank" rel="noopener">' + (x.sourceLabel || 'notice') + '</a></li>'; });
           html += '</ul></details>';
         }
         html += '</article>';
@@ -1094,13 +1095,13 @@
       html += '</div></div>';
       html += pollTrendChartHTML(POLLS.secondRoundTrend, 'poll-second-trend');
     } else {
-      html += '<div class="poll-aggregate-box"><h2>Les sept enquêtes récentes détaillées</h2><p class="confidence-note">Les sept notices ci-dessous sont classées par date de publication. Le terrain peut être plus ancien que la publication : l’IFOP publié le 20 novembre a interrogé début novembre. Une hypothèse de premier tour est une liste testée par un institut, pas une liste de candidatures validées.</p><div class="poll-wave-list">';
+      html += '<div class="poll-aggregate-box"><h2>Les ' + POLLS.waves.length + ' enquêtes récentes détaillées</h2><p class="confidence-note">Les enquêtes et comptes rendus ci-dessous sont classés par date de publication. Le terrain peut précéder la publication de plusieurs jours. Les fourchettes issues de plusieurs scénarios sont affichées telles quelles et ne sont pas transformées en scores uniques. Une hypothèse de premier tour ne constitue pas une liste de candidatures validées.</p><div class="poll-wave-list">';
       POLLS.waves.forEach(function(w) {
         html += '<article class="poll-wave-card"><div class="poll-wave-head"><div><h3>' + w.institute + (w.sponsor ? ' pour ' + w.sponsor : '') + '</h3><p class="confidence-note">Publié le ' + w.publishedAt + ' · terrain : ' + w.terrain + '</p><p class="confidence-note">' + w.sampleLabel + '</p>' + (w.sampleNote ? '<p class="confidence-note">' + w.sampleNote + '</p>' : '') + '</div><span class="tc-party-badge">' + w.scenario + '</span></div><div class="poll-wave-results">';
         w.results.forEach(function(r) {
           html += '<div class="poll-wave-result"><span>' + r.candidate + (r.partyShort ? ' <small>(' + r.partyShort + ')</small>' : '') + '</span><strong>' + (r.displayScore || Number(r.score).toLocaleString('fr-FR')) + ' %</strong></div>';
         });
-        html += '</div><p class="confidence-note poll-wave-source">Les chiffres dépendent de l’hypothèse et comportent une marge d’incertitude. <a href="' + w.notice + '" target="_blank" rel="noopener">Lire la notice officielle</a></p></article>';
+        html += '</div><p class="confidence-note poll-wave-source">Les chiffres dépendent de l’hypothèse et comportent une marge d’incertitude. <a href="' + w.notice + '" target="_blank" rel="noopener">' + (w.sourceLabel || 'Lire la notice officielle') + '</a></p></article>';
       });
       html += '</div></div>';
     }
@@ -1139,7 +1140,7 @@
     const inScope = active.filter(c => c.inScope !== false);
     const outScope = active.filter(c => c.inScope === false);
 
-    let html = '<p class="confidence-note">Répertoire éditorial relu au 26 novembre 2026 : ' + active.length + ' personnalités actives sont recensées, dont ' + inScope.length + ' rattachées à une formation dont les positions sont codées pour le quiz. ' + outScope.length + ' apparaissent dans les sondages ou l’actualité mais restent hors du comparateur faute de codage complet. ' + (withdrawn.length ? withdrawn.length + ' retrait est signalé séparément.' : '') + ' Cette sélection n’est ni exhaustive ni officielle ; la liste officielle des candidats est attendue au plus tard le 26 mars 2027. <a href="https://www.info.gouv.fr/grand-dossier/chacun-pour-tous/election-presidentielle-2027-comment-participer-au-vote" target="_blank" rel="noopener">Calendrier officiel</a> · <a href="https://www.lemonde.fr/politique/article/2026/11/25/presidentielle-2027-lfi-force-d-attraction-a-gauche_6815035_823448.html" target="_blank" rel="noopener">Éclairage de presse récent</a>.</p>';
+    let html = '<p class="confidence-note">Répertoire éditorial relu au 6 décembre 2026 : ' + active.length + ' personnalités actives sont recensées, dont ' + inScope.length + ' rattachées à une formation dont les positions sont codées pour le quiz. ' + outScope.length + ' apparaissent dans les sondages ou l’actualité mais restent hors du comparateur faute de codage complet. ' + (withdrawn.length ? withdrawn.length + (withdrawn.length > 1 ? ' retraits sont signalés séparément.' : ' retrait est signalé séparément.') : '') + ' Cette sélection n’est ni exhaustive ni officielle ; la liste officielle des candidats est attendue au plus tard le 26 mars 2027. <a href="https://www.info.gouv.fr/grand-dossier/chacun-pour-tous/election-presidentielle-2027-comment-participer-au-vote" target="_blank" rel="noopener">Calendrier officiel</a> · <a href="https://lesecologistes.fr/document/5aaH2VyUySaU3GsMOg2Yvl/accord-coalition-v2.pdf" target="_blank" rel="noopener">Projet d’accord de coalition en attente de ratification</a>.</p>';
 
     html += '<div class="candidatures-grid">';
     inScope.forEach(c => {
@@ -1154,7 +1155,7 @@
         <p class="candidature-party">${c.party} · <span class="text-muted">${c.declaredOn ? 'repère du ' + formatFullDate(c.declaredOn) : 'date de déclaration non précisée'}</span></p>
         <p class="candidature-note">${c.declarationNote || ''}</p>
         ${latest
-          ? '<p class="candidature-poll">Dernière mesure recensée : <strong>' + score + ' %</strong> · terrain : ' + latest.wave.terrain + ' · publiée le ' + latest.wave.publishedAt + '.</p><a class="program-primary-source" href="' + latest.wave.notice + '" target="_blank" rel="noopener">Voir la notice du sondage</a>'
+          ? '<p class="candidature-poll">Dernière mesure recensée : <strong>' + score + ' %</strong> · terrain : ' + latest.wave.terrain + ' · publiée le ' + latest.wave.publishedAt + '.</p><a class="program-primary-source" href="' + latest.wave.notice + '" target="_blank" rel="noopener">' + (latest.wave.sourceLabel || 'Voir la source du sondage') + '</a>'
           : '<p class="candidature-poll text-muted">Aucune mesure récente retenue dans les notices affichées</p>'}
         ${c.url ? `<a class="program-primary-source" href="${c.url}" target="_blank" rel="noopener">Source sur la candidature</a>` : ''}
       </article>`;
@@ -1173,7 +1174,7 @@
           <p>${c.scopeReason || c.declarationNote || ''}${latest ? ' Dernière mesure : ' + score + ' % (terrain : ' + latest.wave.terrain + '; publiée le ' + latest.wave.publishedAt + ').' : ''}</p>
           ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener">Source</a>` : ''}
           ${c.programUrl ? `<a href="${c.programUrl}" target="_blank" rel="noopener">Programme ou propositions</a>` : ''}
-          ${latest ? `<a href="${latest.wave.notice}" target="_blank" rel="noopener">Notice du sondage</a>` : ''}
+          ${latest ? `<a href="${latest.wave.notice}" target="_blank" rel="noopener">${latest.wave.sourceLabel || 'Notice du sondage'}</a>` : ''}
         </div>`;
       });
       html += '</div>';
@@ -1187,7 +1188,7 @@
         const historical = latestPollForCandidate(c.name);
         const score = historical ? (historical.result.displayScore || Number(historical.result.score).toLocaleString('fr-FR')) : null;
         html += `<div class="candidature-out-row">
-          <div><strong>${c.name}</strong><span>Retrait annoncé le 21 novembre 2026</span></div>
+          <div><strong>${c.name}</strong><span>Retrait annoncé le ${c.withdrawnOn ? formatFullDate(c.withdrawnOn) : 'date non précisée'}</span></div>
           <p>${c.declarationNote || ''}${historical ? ' Enquête antérieure : ' + score + ' % (terrain : ' + historical.wave.terrain + ').' : ''}</p>
           ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener">Source</a>` : ''}
           ${historical ? `<a href="${historical.wave.notice}" target="_blank" rel="noopener">Notice de l’enquête historique</a>` : ''}
@@ -1584,8 +1585,8 @@
     const isDepartage = programPhase === 'departage';
     const questions = isDepartage ? DEPARTAGE : QUESTIONS;
     phaseIntro.textContent = isDepartage
-      ? 'Banque de ' + DEPARTAGE.length + ' questions concrètes ; le quiz en pose jusqu’à ' + Scoring.MAX_DEPARTAGE + ', choisies selon vos réponses. Les positions documentées reposent sur des déclarations ou documents publics consultés au 26 novembre 2026 ; ce sont des codages éditoriaux, pas des réponses officielles des personnes citées.'
-      : 'Ces repères résument les positions publiques des formations consultées au 26 novembre 2026. Ils donnent une tendance par thème et ne signifient pas que la personne citée a répondu mot pour mot à la question.';
+      ? 'Banque de ' + DEPARTAGE.length + ' questions concrètes ; le quiz en pose jusqu’à ' + Scoring.MAX_DEPARTAGE + ', choisies selon vos réponses. Les positions documentées reposent sur des déclarations ou documents publics consultés au 6 décembre 2026 ; ce sont des codages éditoriaux, pas des réponses officielles des personnes citées.'
+      : 'Ces repères résument les positions publiques des formations consultées au 6 décembre 2026. Ils donnent une tendance par thème et ne signifient pas que la personne citée a répondu mot pour mot à la question.';
 
     list.innerHTML = questions.map((question, index) => {
       const title = isDepartage ? question.q : question.topic;
