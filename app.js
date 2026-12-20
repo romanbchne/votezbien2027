@@ -1081,12 +1081,12 @@
       html += '</div><p class="confidence-note poll-scope-note">' + POLLS.aggregationScopeNote + '</p></div>';
       html += pollTrendChartHTML(POLLS.trendSeries, 'poll-first-trend');
     } else if (pollView === 'second-round') {
-      html += '<div class="poll-aggregate-box"><h2>Duels de second tour mesurés</h2><p class="confidence-note">Moyennes simples des enquêtes récentes ayant mesuré le même duel, sur des terrains de novembre. Les résultats, dates de publication et notices sont détaillés pour chaque institut ; une mesure unique reste explicitement présentée comme telle et aucune valeur manquante n’est extrapolée.</p><div class="duels-grid">';
+      html += '<div class="poll-aggregate-box"><h2>Duels de second tour mesurés</h2><p class="confidence-note">Moyennes simples des mesures de décembre présentées pour chaque duel. Les dates, instituts et sources sont indiqués ci-dessous. Une mesure unique reste présentée comme telle, sans extrapolation.</p><div class="duels-grid">';
       POLLS.secondRoundDuels.forEach(function(d) {
         const gap = Math.abs(d.candidateA.score - d.candidateB.score);
         html += '<article class="duel-card"><h3>' + d.duel + '</h3><div class="duel-spread">Moyenne de ' + d.waves + (d.waves > 1 ? ' enquêtes' : ' enquête') + ' · écart de ' + gap.toLocaleString('fr-FR') + ' points</div><div class="duel-bars-wrap" style="--color-a:' + d.candidateA.color + '; --color-b:' + d.candidateB.color + '"><div class="duel-bar-a" style="width:' + d.candidateA.score + '%"></div><div class="duel-bar-b" style="width:' + d.candidateB.score + '%"></div></div><div class="duel-labels"><span style="color:' + d.candidateA.color + '">' + d.candidateA.name + ' : ' + Number(d.candidateA.score).toLocaleString('fr-FR') + ' %</span><span style="color:' + d.candidateB.color + '">' + d.candidateB.name + ' : ' + Number(d.candidateB.score).toLocaleString('fr-FR') + ' %</span></div>';
         if (d.detail && d.detail.length) {
-          html += '<details class="duel-detail"><summary>Comparer les deux mesures</summary><ul>';
+          html += '<details class="duel-detail"><summary>Consulter les mesures utilisées</summary><ul>';
           d.detail.forEach(function(x) { html += '<li><span>' + x.institute + '</span><span>' + x.date + '</span><strong>' + x.a + ' – ' + x.b + '</strong><a href="' + x.notice + '" target="_blank" rel="noopener">' + (x.sourceLabel || 'notice') + '</a></li>'; });
           html += '</ul></details>';
         }
@@ -1140,7 +1140,7 @@
     const inScope = active.filter(c => c.inScope !== false);
     const outScope = active.filter(c => c.inScope === false);
 
-    let html = '<p class="confidence-note">Répertoire éditorial relu au 6 décembre 2026 : ' + active.length + ' personnalités actives sont recensées, dont ' + inScope.length + ' rattachées à une formation dont les positions sont codées pour le quiz. ' + outScope.length + ' apparaissent dans les sondages ou l’actualité mais restent hors du comparateur faute de codage complet. ' + (withdrawn.length ? withdrawn.length + (withdrawn.length > 1 ? ' retraits sont signalés séparément.' : ' retrait est signalé séparément.') : '') + ' Cette sélection n’est ni exhaustive ni officielle ; la liste officielle des candidats est attendue au plus tard le 26 mars 2027. <a href="https://www.info.gouv.fr/grand-dossier/chacun-pour-tous/election-presidentielle-2027-comment-participer-au-vote" target="_blank" rel="noopener">Calendrier officiel</a> · <a href="https://lesecologistes.fr/document/5aaH2VyUySaU3GsMOg2Yvl/accord-coalition-v2.pdf" target="_blank" rel="noopener">Projet d’accord de coalition en attente de ratification</a>.</p>';
+    let html = '<p class="confidence-note">Répertoire éditorial actualisé au 20 décembre 2026 : ' + active.length + ' personnalités actives sont recensées, dont ' + inScope.length + ' rattachées à une formation dont les positions sont codées pour le quiz. ' + outScope.length + ' apparaissent dans les sondages ou l’actualité mais restent hors du comparateur faute de codage complet. ' + (withdrawn.length ? withdrawn.length + (withdrawn.length > 1 ? ' retraits sont signalés séparément.' : ' retrait est signalé séparément.') : '') + ' Cette sélection n’est ni exhaustive ni officielle ; la liste officielle des candidats est attendue au plus tard le 26 mars 2027. <a href="https://www.info.gouv.fr/grand-dossier/chacun-pour-tous/election-presidentielle-2027-comment-participer-au-vote" target="_blank" rel="noopener">Calendrier officiel</a> · <a href="https://lesecologistes.fr/document/5aaH2VyUySaU3GsMOg2Yvl/accord-coalition-v2.pdf" target="_blank" rel="noopener">Projet d’accord de coalition en attente de ratification</a>.</p>';
 
     html += '<div class="candidatures-grid">';
     inScope.forEach(c => {
@@ -1585,8 +1585,8 @@
     const isDepartage = programPhase === 'departage';
     const questions = isDepartage ? DEPARTAGE : QUESTIONS;
     phaseIntro.textContent = isDepartage
-      ? 'Banque de ' + DEPARTAGE.length + ' questions concrètes ; le quiz en pose jusqu’à ' + Scoring.MAX_DEPARTAGE + ', choisies selon vos réponses. Les positions documentées reposent sur des déclarations ou documents publics consultés au 6 décembre 2026 ; ce sont des codages éditoriaux, pas des réponses officielles des personnes citées.'
-      : 'Ces repères résument les positions publiques des formations consultées au 6 décembre 2026. Ils donnent une tendance par thème et ne signifient pas que la personne citée a répondu mot pour mot à la question.';
+      ? 'Banque de ' + DEPARTAGE.length + ' questions concrètes ; le quiz en pose jusqu’à ' + Scoring.MAX_DEPARTAGE + ', choisies selon vos réponses. Les positions documentées reposent sur des déclarations ou documents publics consultés à différentes dates, indiquées dans les sources ; ce sont des codages éditoriaux, pas des réponses officielles des personnes citées.'
+      : 'Ces repères résument les positions publiques des formations consultées au 20 décembre 2026. Ils donnent une tendance par thème et ne signifient pas que la personne citée a répondu mot pour mot à la question.';
 
     list.innerHTML = questions.map((question, index) => {
       const title = isDepartage ? question.q : question.topic;

@@ -74,7 +74,7 @@ section('Quasi-égalité : l’application ne désigne pas de gagnant, elle mont
     items.forEach(it => assert.ok(/Vous :/.test(it.textContent) && /PP :/.test(it.textContent) && /LE :/.test(it.textContent)));
   });
   test('« Comparer côte à côte » ouvre le comparateur avec exactement ces deux partis', () => {
-    click(env, $(env, 'btnCompareTie')); assert.ok(isActive(env, 'compare')); const h = $(env, 'compareContent').innerHTML; assert.ok(h.includes('<th>PP</th>') && h.includes('<th>LE</th>'));
+    click(env, $(env, 'btnCompareTie')); assert.ok(isActive(env, 'compare')); const root = $(env, 'compareContent'); assert.deepStrictEqual([root.querySelector('#compareCandidateA').value, root.querySelector('#compareCandidateB').value].sort(), ['ecolo', 'pp']);
   });
 }
 

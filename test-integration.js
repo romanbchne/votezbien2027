@@ -80,12 +80,18 @@ section('Écran des partis, fiche détaillée, comparateur, méthode');
   click(env, env.doc.getElementById('drawerCloseBtn'));
   test('la fiche se ferme', () => assert.ok(!drawer.classList.contains('show')));
 
-  const cb = env.doc.querySelector('[data-compare="ecolo"]'); cb.checked = true; cb.dispatchEvent(new env.win.Event('change', { bubbles: true }));
-  const cb2 = env.doc.querySelector('[data-compare="pp"]'); cb2.checked = true; cb2.dispatchEvent(new env.win.Event('change', { bubbles: true }));
   click(env, env.doc.querySelector('[data-nav="compare"]'));
-  test('le comparateur affiche les 6 thèmes ET une ligne par question concrète répondue', () => {
-    const rows = env.doc.querySelectorAll('#compareContent tbody tr'); assert.strictEqual(rows.length, DIM_KEYS.length + log.choice.filter(c => c.pos !== 'dk').length);
-    assert.ok(env.doc.getElementById('compareContent').innerHTML.includes('<th>LE</th>') && env.doc.getElementById('compareContent').innerHTML.includes('<th>PP</th>'));
+  const selectA = env.doc.getElementById('compareCandidateA');
+  const selectB = env.doc.getElementById('compareCandidateB');
+  selectA.value = 'ecolo'; selectA.dispatchEvent(new env.win.Event('change', { bubbles: true }));
+  const nextB = env.doc.getElementById('compareCandidateB');
+  nextB.value = 'pp'; nextB.dispatchEvent(new env.win.Event('change', { bubbles: true }));
+  test('le comparateur affiche les thèmes et les positions documentées question par question', () => {
+    const root = env.doc.getElementById('compareContent');
+    assert.strictEqual(root.querySelector('#compareCandidateA').value, 'ecolo');
+    assert.strictEqual(root.querySelector('#compareCandidateB').value, 'pp');
+    assert.strictEqual(root.querySelectorAll('.candidate-compare-question').length, D.DEPARTAGE.length);
+    assert.ok(root.textContent.includes('Marine Tondelier') && root.textContent.includes('Raphaël Glucksmann'));
   });
   openMethodScreen();
   test('la page Méthode liste les 6 thèmes et toutes les sources de recoupement (liens https)', () => {
@@ -95,7 +101,7 @@ section('Écran des partis, fiche détaillée, comparateur, méthode');
   });
   click(env, env.doc.querySelector('[data-nav="themes"]'));
   test('l’onglet Thèmes charge ses données et affiche les propositions', () => {
-    assert.ok(env.doc.querySelectorAll('#themeDetailCard .theme-candidate-card').length > 0);
+    assert.ok(env.doc.querySelectorAll('#themeDetailCard .theme-candidate-trigger').length > 0);
   });
   click(env, env.doc.querySelector('[data-nav="polls"]'));
   test('l’onglet Sondages charge ses données et affiche la moyenne', () => {
