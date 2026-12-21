@@ -80,9 +80,9 @@ section('TEST J — réponses contradictoires au sein de chaque thème');
 /* ===================== Intégrité des données ===================== */
 section('Intégrité des données');
 const camps = new Set(PARTIES.map(p => p.id));
-test('6 thèmes, poids somment à 1 ; 22 questions d’orientation ; 16 partis', () => {
+test('6 thèmes, poids somment à 1 ; 22 questions d’orientation ; 17 formations', () => {
   assert.strictEqual(DIM_KEYS.length, 6); assert.ok(Math.abs(DIM_KEYS.reduce((a, k) => a + DIMENSIONS[k].weight, 0) - 1) < 1e-9);
-  assert.strictEqual(QUESTIONS.length, 22); assert.strictEqual(PARTIES.length, 16);
+  assert.strictEqual(QUESTIONS.length, 22); assert.strictEqual(PARTIES.length, 17);
 });
 test('chaque position de parti par thème est un nombre dans [-2, 2] ou un null explicite', () => {
   PARTIES.forEach(p => DIM_KEYS.forEach(k => { assert.ok(k in p.positions, p.id + '.' + k); const v = p.positions[k]; assert.ok(v === null || (typeof v === 'number' && v >= -2 && v <= 2), p.id + '.' + k); }));

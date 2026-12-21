@@ -1140,7 +1140,7 @@
     const inScope = active.filter(c => c.inScope !== false);
     const outScope = active.filter(c => c.inScope === false);
 
-    let html = '<p class="confidence-note">Répertoire éditorial actualisé au 20 décembre 2026 : ' + active.length + ' personnalités actives sont recensées, dont ' + inScope.length + ' rattachées à une formation dont les positions sont codées pour le quiz. ' + outScope.length + ' apparaissent dans les sondages ou l’actualité mais restent hors du comparateur faute de codage complet. ' + (withdrawn.length ? withdrawn.length + (withdrawn.length > 1 ? ' retraits sont signalés séparément.' : ' retrait est signalé séparément.') : '') + ' Cette sélection n’est ni exhaustive ni officielle ; la liste officielle des candidats est attendue au plus tard le 26 mars 2027. <a href="https://www.info.gouv.fr/grand-dossier/chacun-pour-tous/election-presidentielle-2027-comment-participer-au-vote" target="_blank" rel="noopener">Calendrier officiel</a> · <a href="https://lesecologistes.fr/document/5aaH2VyUySaU3GsMOg2Yvl/accord-coalition-v2.pdf" target="_blank" rel="noopener">Projet d’accord de coalition en attente de ratification</a>.</p>';
+    let html = '<p class="confidence-note">Répertoire éditorial actualisé au 21 décembre 2026 : ' + active.length + ' personnalités actives sont recensées, dont ' + inScope.length + ' rattachées à une formation dont les positions sont codées pour le quiz. ' + outScope.length + ' apparaissent dans les sondages ou l’actualité mais restent hors du comparateur faute de codage complet. ' + (withdrawn.length ? withdrawn.length + (withdrawn.length > 1 ? ' retraits sont signalés séparément.' : ' retrait est signalé séparément.') : '') + ' Cette sélection n’est ni exhaustive ni officielle ; la liste officielle des candidats est attendue au plus tard le 26 mars 2027. <a href="https://www.info.gouv.fr/grand-dossier/chacun-pour-tous/election-presidentielle-2027-comment-participer-au-vote" target="_blank" rel="noopener">Calendrier officiel</a> · <a href="https://lesecologistes.fr/document/5aaH2VyUySaU3GsMOg2Yvl/accord-coalition-v2.pdf" target="_blank" rel="noopener">Accord de coalition approuvé le 13 décembre</a>.</p>';
 
     html += '<div class="candidatures-grid">';
     inScope.forEach(c => {
@@ -1586,7 +1586,7 @@
     const questions = isDepartage ? DEPARTAGE : QUESTIONS;
     phaseIntro.textContent = isDepartage
       ? 'Banque de ' + DEPARTAGE.length + ' questions concrètes ; le quiz en pose jusqu’à ' + Scoring.MAX_DEPARTAGE + ', choisies selon vos réponses. Les positions documentées reposent sur des déclarations ou documents publics consultés à différentes dates, indiquées dans les sources ; ce sont des codages éditoriaux, pas des réponses officielles des personnes citées.'
-      : 'Ces repères résument les positions publiques des formations consultées au 20 décembre 2026. Ils donnent une tendance par thème et ne signifient pas que la personne citée a répondu mot pour mot à la question.';
+      : 'Ces repères résument les positions publiques des formations consultées au 21 décembre 2026. Ils donnent une tendance par thème et ne signifient pas que la personne citée a répondu mot pour mot à la question.';
 
     list.innerHTML = questions.map((question, index) => {
       const title = isDepartage ? question.q : question.topic;

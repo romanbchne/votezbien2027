@@ -7,7 +7,7 @@ const report = Radar.audit({ seeds: 2000, profiles: 1000, simRuns: 5000 });
 assert.ok(report && report.counts && Array.isArray(report.findings), 'rapport interne absent ou incomplet');
 assert.ok(report.level !== 'error', 'l’audit interne a détecté une erreur critique');
 assert.strictEqual(report.counts.questions, 22, 'compte des questions d’orientation');
-assert.strictEqual(report.counts.parties, 16, 'compte des formations');
+assert.strictEqual(report.counts.parties, 17, 'compte des formations');
 assert.strictEqual(D.DEPARTAGE.length, 27, 'compte des questions de départage');
 assert.ok(report.findings.every(f => f.level !== 'error'), 'une erreur subsiste dans les diagnostics');
 const missingCandidateSources = D.PARTIES.filter(p => !p.statusSource);

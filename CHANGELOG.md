@@ -1,3 +1,10 @@
+## V7.10.11 — actualisation au 21 décembre 2026
+
+- Ajout de la notice Toluna Harris Interactive du 21 décembre, des moyennes et des duels correspondants.
+- Ajout des positions documentées de Dominique de Villepin et enrichissement de celles de David Lisnard. Les positions sans réponse comparable restent absentes.
+- Suivi du soutien de Bernard Cazeneuve à Raphaël Glucksmann et du renoncement de Matthieu Pigasse. Dates électorales présentées comme indicatives dans le calendrier.
+- Renouvellement du cache hors ligne.
+
 ## V7.10.9 — prise en charge des fourchettes dans l’audit
 
 - L’audit de cohérence accepte les valeurs publiées en fourchette ou en approximation sans les transformer en score unique ; les limites restent vérifiées.
