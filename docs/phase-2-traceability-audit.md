@@ -6,6 +6,8 @@ Contrôle structurel des données au 1er janvier 2027. Le but de ce rapport est 
 
 Les champs actuels `stances`, `stanceNotes`, `basis` et `sourceIds` sont des données de groupe ou des notes de contexte. Ils ne constituent pas une preuve par parti et par question : ils ne donnent pas, pour chaque nombre, l’URL précise, le type de source, sa date, un extrait bref ni le niveau de confiance.
 
+Le record cible est celui du cahier des charges : `{ value, sourceUrl, sourceType, sourceDate, checkedOn, excerpt, confidence, note }`. `sourceType` doit être `programme`, `communique`, `vote`, `declaration` ou `presse`; l’extrait doit faire moins de 15 mots. Une option catégorielle à valeurs multiples devra utiliser une liste de `pos` stables, chaque élément prouvé par sa source. Priorité des sources : programme officiel, communiqué officiel, vote parlementaire, déclaration attribuée et datée, puis presse de référence. Un agrégateur ne sert qu’à trouver la source primaire.
+
 | Question | Codages numériques actuels | Fractionnaires | Notes explicatives attachées à un parti |
 | --- | ---: | ---: | ---: |
 | dp-retraites | 12 | 4 | 9 |

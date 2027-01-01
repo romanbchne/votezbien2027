@@ -13,7 +13,7 @@
 
 ### Reste à faire avant de déclarer la phase 2 achevée
 
-1. Rechercher et ouvrir une source précise par codage conservé, en priorisant les programmes et communiqués officiels.
+1. Rechercher et ouvrir une source précise par codage conservé, dans cet ordre : programme officiel, communiqué officiel, vote parlementaire, déclaration attribuée et datée, presse de référence. Un agrégateur ne sert qu’à trouver la source primaire.
 2. Créer un enregistrement par couple formation/question avec source, type, date de source, date de contrôle, extrait de moins de 15 mots, confiance et note.
 3. Retirer les valeurs sans source précise en les remplaçant par `null`; préserver les notes de limites sans réintroduire l’ancien chiffre dans le moteur.
 4. Justifier chaque valeur fractionnaire ou la remplacer par une valeur entière/catégorielle ou `null`.

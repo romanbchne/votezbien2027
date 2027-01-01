@@ -18,6 +18,9 @@ function valueFor(question, partyId) {
   const legacyValue = question.stances?.[partyId];
   return { record: null, value: legacyValue, migrated: false };
 }
+function isCoded(value) {
+  return typeof value === 'number' || (Array.isArray(value) && value.length > 0);
+}
 
 for (const question of DEPARTAGE) {
   let qCoded = 0, qFractional = 0, qNotes = 0, qMigrated = 0;
@@ -25,14 +28,21 @@ for (const question of DEPARTAGE) {
     const item = valueFor(question, party.id);
     const record = item.record;
     const value = item.value;
-    if (typeof value !== 'number') continue;
+    if (!isCoded(value)) continue;
     coded++;
     qCoded++;
-    if (!Number.isInteger(value)) { fractional++; qFractional++; }
+    if (typeof value === 'number' && !Number.isInteger(value)) { fractional++; qFractional++; }
     if (record) migrated++;
     else if (question.stanceNotes?.[party.id]) { notes++; qNotes++; }
     if (record) {
       qMigrated++;
+      const optionPositions = new Set((question.options || []).map(option => option.pos));
+      if (typeof value === 'number' && (!Number.isFinite(value) || !optionPositions.has(Math.floor(value)) || !optionPositions.has(Math.ceil(value)))) {
+        failures.push(`${question.id}.${party.id}: value hors échelle`);
+      }
+      if (Array.isArray(value) && (!value.length || value.some(optionPos => !optionPositions.has(optionPos)) || new Set(value).size !== value.length)) {
+        failures.push(`${question.id}.${party.id}: ensemble catégoriel invalide`);
+      }
       if (!record.sourceUrl) failures.push(`${question.id}.${party.id}: sourceUrl absent`);
       if (!validTypes.has(record.sourceType)) failures.push(`${question.id}.${party.id}: sourceType invalide`);
       if (!isoDate.test(record.sourceDate || '')) failures.push(`${question.id}.${party.id}: sourceDate absente ou invalide`);
@@ -49,9 +59,9 @@ for (const party of PARTIES) {
   partyRows.push({
     id: party.id,
     short: party.short,
-    coded: values.filter(x => typeof x.value === 'number').length,
+    coded: values.filter(x => isCoded(x.value)).length,
     fractional: values.filter(x => typeof x.value === 'number' && !Number.isInteger(x.value)).length,
-    migrated: values.filter(x => x.migrated && typeof x.value === 'number').length
+    migrated: values.filter(x => x.migrated && isCoded(x.value)).length
   });
 }
 
