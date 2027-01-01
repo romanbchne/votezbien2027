@@ -36,6 +36,8 @@ Navigation principale : Accueil, Quiz, Mon profil, Thèmes, Sondages, Les progra
 | `npm run seo:check` | Non exécutée via npm. L’équivalent `node scripts/seo-maintenance.js --check` passe. |
 | `node check-syntax.js` | 20 fichiers JavaScript analysés sans erreur de syntaxe. |
 
+À l’exécution de la PR sur GitHub Actions, `npm install` a réussi. `npm test` a échoué sur `test-radar.js` pour la sensibilité à l’ordre décrite ci-dessus; le build et `seo:dist` ont été ignorés par la CI après cet échec. Le workflow SEO séparé a réussi. Cela complète les limites propres à l’environnement local indiquées dans le tableau.
+
 ## Phase 1 — corrections factuelles
 
 | Sujet | Avant | Après | Source ouverte (consultée le 01/01/2027) |
