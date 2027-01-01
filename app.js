@@ -1181,14 +1181,14 @@
     }
 
     if (withdrawn.length) {
-      html += `<h2 style="margin-top:2rem">Retrait annoncé</h2>
-        <p class="confidence-note">Les enquêtes réalisées avant le retrait restent dans leur contexte historique ; elles ne sont pas intégrées à la moyenne actualisée.</p>
+      html += `<h2 style="margin-top:2rem">Retrait ou candidature distincte arrêtée</h2>
+        <p class="confidence-note">Les situations ci-dessous sont datées à partir de l’annonce de retrait ou de la décision publique qui met fin à une candidature distincte ; les enquêtes antérieures restent dans leur contexte et ne sont pas intégrées à la moyenne actualisée.</p>
         <div class="candidatures-out-list">`;
       withdrawn.forEach(c => {
         const historical = latestPollForCandidate(c.name);
         const score = historical ? (historical.result.displayScore || Number(historical.result.score).toLocaleString('fr-FR')) : null;
         html += `<div class="candidature-out-row">
-          <div><strong>${c.name}</strong><span>Retrait annoncé le ${c.withdrawnOn ? formatFullDate(c.withdrawnOn) : 'date non précisée'}</span></div>
+          <div><strong>${c.name}</strong><span>Situation mise à jour le ${c.withdrawnOn ? formatFullDate(c.withdrawnOn) : 'date non précisée'}</span></div>
           <p>${c.declarationNote || ''}${historical ? ' Enquête antérieure : ' + score + ' % (terrain : ' + historical.wave.terrain + ').' : ''}</p>
           ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener">Source</a>` : ''}
           ${historical ? `<a href="${historical.wave.notice}" target="_blank" rel="noopener">Notice de l’enquête historique</a>` : ''}
@@ -1711,5 +1711,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-
 
