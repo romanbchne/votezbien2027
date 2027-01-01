@@ -56,7 +56,7 @@ section('Écran des partis, fiche détaillée, comparateur, méthode');
   });
   click(env, env.doc.querySelector('[data-nav="parties"]'));
   const cards = env.doc.querySelectorAll('.party-card');
-  test('les 16 partis sont rendus', () => { assert.ok(isActive(env, 'parties')); assert.strictEqual(cards.length, PARTIES.length); });
+  test('les 17 partis sont rendus', () => { assert.ok(isActive(env, 'parties')); assert.strictEqual(cards.length, PARTIES.length); });
   test('les partis qui ont un pourcentage sont classés du plus élevé au plus faible, et passent AVANT ceux comparés partiellement', () => {
     const labels = Array.from(env.doc.querySelectorAll('#partyGrid .ring-label')).map(e => e.textContent.trim());
     const nums = []; let sawNonNum = false;
@@ -167,4 +167,6 @@ const tick = () => new Promise(r => setTimeout(r, 40));
 
   T.done();
 })();
+
+
 
