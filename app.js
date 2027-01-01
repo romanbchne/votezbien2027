@@ -630,7 +630,7 @@
       }).join('');
       html += '<details class="all-ranked-candidates"><summary>Afficher le classement complet des ' + ranked.length + ' formations comparables</summary><ol>' + allSorted + '</ol></details>';
       const notRanked = CANDIDATURES.filter(function(c) { return !c.partyId || !ranked.some(function(m) { return m.party.id === c.partyId; }); });
-      html += '<p class="confidence-note candidate-result-limit">Le quiz classe les formations dont les positions publiques sont assez documentées ; il ne donne pas un score personnel aux prétendants sans base vérifiable. La liste officielle des candidats n’est attendue qu’au plus tard le 26 mars 2027.</p>';
+      html += '<p class="confidence-note candidate-result-limit">Le quiz classe les formations dont les positions publiques sont assez documentées ; il ne donne pas un score personnel aux prétendants sans base vérifiable. Selon le calendrier du Gouvernement, la liste officielle des candidats est prévue le 19 mars 2027.</p>';
       if (notRanked.length) {
         html += '<details class="unranked-candidates"><summary>Personnalités suivies mais non classées (' + notRanked.length + ')</summary><ul>' + notRanked.map(function(c) { return '<li><strong>' + c.name + '</strong> — ' + (c.scopeReason || c.declarationNote || 'aucune position suffisamment documentée') + '</li>'; }).join('') + '</ul></details>';
       }
@@ -1140,7 +1140,7 @@
     const inScope = active.filter(c => c.inScope !== false);
     const outScope = active.filter(c => c.inScope === false);
 
-    let html = '<p class="confidence-note">Répertoire éditorial actualisé au 21 décembre 2026 : ' + active.length + ' personnalités actives sont recensées, dont ' + inScope.length + ' rattachées à une formation dont les positions sont codées pour le quiz. ' + outScope.length + ' apparaissent dans les sondages ou l’actualité mais restent hors du comparateur faute de codage complet. ' + (withdrawn.length ? withdrawn.length + (withdrawn.length > 1 ? ' retraits sont signalés séparément.' : ' retrait est signalé séparément.') : '') + ' Cette sélection n’est ni exhaustive ni officielle ; la liste officielle des candidats est attendue au plus tard le 26 mars 2027. <a href="https://www.info.gouv.fr/grand-dossier/chacun-pour-tous/election-presidentielle-2027-comment-participer-au-vote" target="_blank" rel="noopener">Calendrier officiel</a> · <a href="https://lesecologistes.fr/document/5aaH2VyUySaU3GsMOg2Yvl/accord-coalition-v2.pdf" target="_blank" rel="noopener">Accord de coalition approuvé le 13 décembre</a>.</p>';
+    let html = '<p class="confidence-note">Répertoire éditorial vérifié au 1er janvier 2027 : ' + active.length + ' personnalités actives sont recensées, dont ' + inScope.length + ' rattachées à une formation dont les positions sont codées pour le quiz. ' + outScope.length + ' apparaissent dans les sondages ou l’actualité mais restent hors du comparateur faute de codage complet. ' + (withdrawn.length ? withdrawn.length + (withdrawn.length > 1 ? ' retraits sont signalés séparément.' : ' retrait est signalé séparément.') : '') + ' Cette sélection n’est ni exhaustive ni officielle ; selon le calendrier du Gouvernement, la liste officielle des candidats est prévue le 19 mars 2027. <a href="https://www.info.gouv.fr/grand-dossier/chacun-pour-tous/election-presidentielle-2027-comment-participer-au-vote" target="_blank" rel="noopener">Calendrier officiel</a> · <a href="https://lesecologistes.fr/document/5aaH2VyUySaU3GsMOg2Yvl/accord-coalition-v2.pdf" target="_blank" rel="noopener">Accord de coalition approuvé le 13 décembre</a>.</p>';
 
     html += '<div class="candidatures-grid">';
     inScope.forEach(c => {
@@ -1455,7 +1455,7 @@
       }).join('');
     };
     let html = '<div class="candidate-compare-selectors"><label for="compareCandidateA"><span>Premier candidat</span><select id="compareCandidateA">' + optionHTML(partyA.id) + '</select></label><label for="compareCandidateB"><span>Deuxième candidat</span><select id="compareCandidateB">' + optionHTML(partyB.id) + '</select></label></div>';
-    html += '<div class="candidate-compare-intro"><p>Choisissez deux personnes pour comparer leurs positions publiques, réforme par réforme. Les réponses documentées et les points sans source suffisante sont signalés clairement.</p><p class="confidence-note">À ce stade, ce comparateur couvre les personnalités rattachées aux formations documentées. Il ne transforme pas les prétendants sans programme vérifiable en scores fictifs. La liste officielle des candidats est attendue au plus tard le 26 mars 2027.</p></div>';
+    html += '<div class="candidate-compare-intro"><p>Choisissez deux personnes pour comparer leurs positions publiques, réforme par réforme. Les réponses documentées et les points sans source suffisante sont signalés clairement.</p><p class="confidence-note">À ce stade, ce comparateur couvre les personnalités rattachées aux formations documentées. Il ne transforme pas les prétendants sans programme vérifiable en scores fictifs. La liste officielle des candidats est attendue le 19 mars 2027, selon le calendrier publié par le Gouvernement.</p></div>';
     html += '<div class="candidate-compare-identities"><article style="--party-color:' + partyA.color + '"><span class="party-family">' + partyA.family + ' · ' + partyA.short + '</span><h2>' + partyA.personName + '</h2><p>' + partyA.personRole + '</p><p class="confidence-note">' + partyA.status + '</p><a href="' + (partyA.program || partyA.site) + '" target="_blank" rel="noopener">Positions et programme public ↗</a></article><span class="candidate-compare-versus" aria-hidden="true">VS</span><article style="--party-color:' + partyB.color + '"><span class="party-family">' + partyB.family + ' · ' + partyB.short + '</span><h2>' + partyB.personName + '</h2><p>' + partyB.personRole + '</p><p class="confidence-note">' + partyB.status + '</p><a href="' + (partyB.program || partyB.site) + '" target="_blank" rel="noopener">Positions et programme public ↗</a></article></div>';
     html += '<section class="candidate-compare-details" aria-labelledby="compareDetailsTitle"><h2 id="compareDetailsTitle">Comparer les positions question par question</h2><p class="confidence-note">Les positions ci-dessous s’appuient sur les éléments publics cités dans l’onglet « Les programmes ». Une position non documentée reste affichée comme telle.</p>';
     DIM_KEYS.forEach(function(key, index) {
@@ -1586,7 +1586,7 @@
     const questions = isDepartage ? DEPARTAGE : QUESTIONS;
     phaseIntro.textContent = isDepartage
       ? 'Banque de ' + DEPARTAGE.length + ' questions concrètes ; le quiz en pose jusqu’à ' + Scoring.MAX_DEPARTAGE + ', choisies selon vos réponses. Les positions documentées reposent sur des déclarations ou documents publics consultés à différentes dates, indiquées dans les sources ; ce sont des codages éditoriaux, pas des réponses officielles des personnes citées.'
-      : 'Ces repères résument les positions publiques des formations consultées au 21 décembre 2026. Ils donnent une tendance par thème et ne signifient pas que la personne citée a répondu mot pour mot à la question.';
+      : 'Ces repères résument les positions publiques des formations consultées au 1er janvier 2027. Ils donnent une tendance par thème et ne signifient pas que la personne citée a répondu mot pour mot à la question.';
 
     list.innerHTML = questions.map((question, index) => {
       const title = isDepartage ? question.q : question.topic;
@@ -1711,3 +1711,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+
