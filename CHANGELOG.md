@@ -4,6 +4,7 @@
 - Correction des échéances électorales annoncées : dates des tours, inscription, liste des candidatures et campagne officielle ; distinction maintenue entre annonce et décret de convocation.
 - Actualisation du suivi éditorial des candidatures, de la couverture de Nouvelle Énergie et de la date de vérification des sondages ; dernière enquête d’intentions de vote relevée : 21 décembre 2026 (la notice officielle est répertoriée sous le 20 décembre).
 - Les informations non adoptées ou non officiellement arrêtées sont explicitement présentées comme propositions ou dates encore à confirmer.
+- Correction des notes sur le RSA, l’imposition par défaut des revenus mobiliers et les dérogations encadrées à l’acétamipride ; correction de la date de situation de Bernard Cazeneuve.
 ## V7.10.11 — actualisation au 21 décembre 2026
 
 - Ajout de la notice Toluna Harris Interactive du 21 décembre, des moyennes et des duels correspondants.
@@ -534,6 +535,5 @@ absence de test visuel réel sur différents appareils (aucun navigateur
 graphique n’était disponible pendant cette refonte : le rendu a été validé
 par un DOM simulé — fonctionnel, pas visuel — et par une relecture
 attentive du CSS responsive, pas par une capture d’écran).
-
 
 
