@@ -171,7 +171,7 @@
   /* ----------------------------------------------------------------------
      computePartyMatch — comparaison d'un parti à la personne.
        opts.priorities        : thèmes prioritaires (ordonnés, 3 max)
-       opts.departageAnswers  : { [idQuestionDépartage]: position | 'dk' }
+       opts.departageAnswers  : { [idQuestionDépartage]: position | 'dk' | 'none' }
        opts.departageBank     : banque de départage (défaut : DEPARTAGE)
      Règles qui ne changent jamais :
        - une dimension non répondue par la personne est EXCLUE, jamais lue
@@ -206,6 +206,9 @@
       const ans = dpAnswers[id];
       const st = q.stances ? q.stances[party.id] : undefined;
       const known = typeof st === 'number';
+      if (ans === 'none') {
+        return { id, q, available: false, reason: 'no-matching-option', userPos: null, partyPos: known ? st : null };
+      }
       if (ans === 'dk' || typeof ans !== 'number') {
         return { id, q, available: false, reason: 'user-missing', userPos: null, partyPos: known ? st : null };
       }
@@ -448,3 +451,5 @@
 
   if (isNode) module.exports = api; else root.Scoring = api;
 })(typeof window !== 'undefined' ? window : this);
+
+

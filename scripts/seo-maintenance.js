@@ -18,6 +18,8 @@ const REQUIRED = [
   'comment-voter-presidentielle-2027/index.html',
   'faq/index.html',
   'ressources-presidentielle-2027/index.html',
+  'signaler-une-erreur/index.html',
+  'journal-des-corrections/index.html',
 ];
 const writeSitemap = process.argv.includes('--write');
 const failures = [];
@@ -167,7 +169,7 @@ for (const file of allHtml) {
   }
   const images = html.match(/<img\b[^>]*>/gi) || [];
   for (const image of images) {
-    if (!attr(image, 'alt').trim()) fail(file + ': image sans texte alternatif.');
+    if (!/\balt\s*=\s*(?:"[^"]*"|'[^']*')/i.test(image)) fail(file + ': image sans attribut alt (les images décoratives peuvent avoir alt="").');
     if (!attr(image, 'width') || !attr(image, 'height')) fail(file + ': image sans dimensions explicites.');
   }
   if (file !== 'index.html' && file !== '404.html' && (html.match(/<h1\b/gi) || []).length !== 1) fail(file + ': la page doit contenir exactement un H1.');
@@ -178,7 +180,7 @@ if (process.argv.includes('--check-dist')) {
   const distFiles = [
     'index.html', '404.html', 'robots.txt', 'sitemap.xml', 'CNAME',
     'styles.css', 'data.js', 'themes-and-polls.js', 'scoring.js', 'app.js',
-    'service-worker.js', 'manifest.json', 'embleme-solidaire-180.png',
+    'service-worker.js', 'poll-rules.js', 'manifest.json', 'embleme-solidaire-180.png',
     'embleme-solidaire-192.png', 'embleme-solidaire-512.png',
     'favicon.ico', 'apple-touch-icon.png',
     'assets/css/content-pages.css',
@@ -186,7 +188,8 @@ if (process.argv.includes('--check-dist')) {
     'confidentialite/index.html',
     'quiz-presidentielle-2027/index.html', 'test-orientation-politique/index.html',
     'comment-voter-presidentielle-2027/index.html', 'faq/index.html',
-    'ressources-presidentielle-2027/index.html'
+    'ressources-presidentielle-2027/index.html',
+    'signaler-une-erreur/index.html', 'journal-des-corrections/index.html'
   ];
   for (const file of distFiles) {
     const sourcePath = path.join(ROOT, file);
@@ -200,3 +203,5 @@ if (process.argv.includes('--check-dist')) {
 }
 console.log(failures.length ? 'Échec des contrôles SEO :\n- ' + failures.join('\n- ') : 'Contrôles SEO réussis : ' + pages.length + ' pages canoniques, métadonnées, liens internes, robots.txt et sitemap.xml cohérents.');
 if (failures.length) process.exitCode = 1;
+
+

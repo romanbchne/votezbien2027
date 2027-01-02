@@ -1,10 +1,8 @@
 /* ============================================================================
    VOTEZ BIEN ! — service-worker.js
    ---------------------------------------------------------------------------
-   1) Le numéro de version vit UNIQUEMENT dans CACHE_VERSION ci-dessous, plus
-      dans les noms de fichiers (qui devaient être renommés à chaque mise à
-      jour dans V5.1 — fragile, source d'oublis). Pour publier une mise à
-      jour : changer CACHE_VERSION, rien d'autre.
+   1) CACHE_VERSION invalide les anciens fichiers en cache lors d’une mise à
+      jour; les ressources publiées restent sous des noms stables.
    2) Un gestionnaire 'activate' supprime les anciens caches. La V5.1 n'en
       avait pas : chaque nouvelle version s'ajoutait au stockage du
       navigateur sans jamais nettoyer les précédentes.
@@ -13,10 +11,10 @@
    4) La précharge esttolérante : un fichier absent (ou en erreur réseau)
       n'empêche plus l'installation du service worker. L'ancienne version
       échouait en bloc dès qu'une seule ressource manquait.
-   5) Seules les requêtes de même origine sont interceptées : les polices
-      Google sont laissées au réseau, comme les appels vers un autre site.
+   5) Seules les requêtes de même origine sont interceptées. Le site utilise
+      des polices système et n’appelle aucun hébergeur de polices externe.
    ========================================================================= */
-const CACHE_VERSION = 'v7.10.11';
+const CACHE_VERSION = 'v7.10.13';
 const CACHE_NAME = 'votez-bien-' + CACHE_VERSION;
 const ASSETS = [
   './',
@@ -26,12 +24,20 @@ const ASSETS = [
   './themes-and-polls.js',
   './scoring.js',
   './app.js',
+  './poll-rules.js',
   './manifest.json',
   './embleme-solidaire-180.png',
   './embleme-solidaire-192.png',
   './embleme-solidaire-512.png',
   './assets/css/content-pages.css',
   './a-propos/',
+  './quiz-presidentielle-2027/',
+  './test-orientation-politique/',
+  './comment-voter-presidentielle-2027/',
+  './faq/',
+  './ressources-presidentielle-2027/',
+  './signaler-une-erreur/',
+  './journal-des-corrections/',
   './methode/',
   './mentions-legales/',
   './confidentialite/'
@@ -85,3 +91,5 @@ self.addEventListener('fetch', (event) => {
     )
   );
 });
+
+

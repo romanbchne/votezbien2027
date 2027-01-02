@@ -6,6 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'votezbien:v7:state';
+  const DATASET_VERIFIED_AT = '1er janvier 2027';
   const SCALE_LABELS = ['Beaucoup plus A', 'Plutôt A', 'Entre les deux', 'Plutôt B', 'Beaucoup plus B'];
   const VALID_SCREENS = ['home', 'quizStart', 'quiz', 'checkpoint', 'results', 'themes', 'polls', 'programs', 'parties', 'compare', 'candidatures', 'method', 'donate'];
 
@@ -66,7 +67,7 @@
       flips: Scoring.makeBalancedFlips(QUESTIONS), // id -> true si A/B affichés à l'envers (présentation seulement)
       priorities: [],           // thèmes prioritaires, dans l'ordre (3 max)
       dp: [],                   // ids des questions de départage choisies jusqu'ici, dans l'ordre
-      dpAnswers: {},            // id -> position d'option choisie, ou 'dk'
+      dpAnswers: {},            // id -> position choisie, 'none' (aucune option) ou 'dk'
       dpOrders: {},             // id -> ordre d'affichage des options (présentation seulement)
       dpSignature: null,        // empreinte (réponses + priorités) ayant servi à choisir dp
       completed: false
@@ -93,7 +94,7 @@
     const answeredPrecision = Object.entries(s.dpAnswers).some(([id, value]) => {
       if (!precisionIds.has(id)) return false;
       const q = qById[id];
-      return value === 'dk' || (Number.isInteger(value) && value >= 0 && value < q.options.length);
+      return value === 'dk' || value === 'none' || (Number.isInteger(value) && value >= 0 && value < q.options.length);
     });
     return answeredMain || answeredPrecision;
   }
@@ -200,6 +201,13 @@
     if (name === 'candidatures') renderCandidatures();
     if (name === 'method') renderMethod();
     if (name === 'checkpoint') renderCheckpoint();
+    if (updateHash && el) {
+      const heading = el.querySelector('h1');
+      if (heading) {
+        if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+    }
   }
 
   document.querySelectorAll('[data-nav]').forEach(btn => {
@@ -270,6 +278,15 @@
     clearState();
     state = freshState();
     refreshResumeBanner();
+  });
+  document.getElementById('btnClearResponses').addEventListener('click', () => {
+    if (!window.confirm('Effacer les réponses et la progression enregistrées sur cet appareil ?')) return;
+    clearState();
+    state = freshState();
+    lastDimResults = null; lastOverall = null; compareSelection = [];
+    setNavEnabled(false);
+    showScreen('home');
+    showToast('Réponses et progression effacées de cet appareil.');
   });
 
   function beginQuiz() {
@@ -347,12 +364,19 @@
       b.textContent = label;
       b.setAttribute('data-shortcut', String(j + 1));
       b.setAttribute('aria-pressed', selected ? 'true' : 'false');
-      b.addEventListener('click', () => { state.answers[q.id] = (flip ? -v : v) || 0; saveState(); renderQuestion(); });
+      b.addEventListener('click', () => {
+        state.answers[q.id] = (flip ? -v : v) || 0; saveState(); renderQuestion();
+        const selected = document.querySelector('#scaleButtons .scale-btn.sel');
+        if (selected) selected.focus();
+      });
       wrap.appendChild(b);
     });
     const dk = document.getElementById('dkBtn');
     dk.classList.toggle('sel', stored === 'dk');
-    dk.onclick = () => { state.answers[q.id] = 'dk'; saveState(); renderQuestion(); };
+    dk.onclick = () => {
+      state.answers[q.id] = 'dk'; saveState(); renderQuestion();
+      document.getElementById('dkBtn').focus();
+    };
     return typeof stored === 'number' || stored === 'dk';
   }
 
@@ -376,8 +400,13 @@
       list.appendChild(b);
     });
     const dk = document.getElementById('dkBtnChoice');
+    const none = document.getElementById('btnNoneChoice');
     dk.classList.toggle('sel', stored === 'dk');
+    dk.setAttribute('aria-pressed', stored === 'dk' ? 'true' : 'false');
     dk.onclick = () => setDpAnswer(q, 'dk');
+    none.classList.toggle('sel', stored === 'none');
+    none.setAttribute('aria-pressed', stored === 'none' ? 'true' : 'false');
+    none.onclick = () => setDpAnswer(q, 'none');
     return stored !== undefined;
   }
 
@@ -389,6 +418,10 @@
     state.dpAnswers[q.id] = value;
     saveState();
     renderQuestion();
+    const target = value === 'dk'
+      ? document.getElementById('dkBtnChoice')
+      : (value === 'none' ? document.getElementById('btnNoneChoice') : document.querySelector('#choiceList .choice-btn.sel'));
+    if (target) target.focus();
   }
 
   document.getElementById('qWhyToggle').addEventListener('click', () => {
@@ -524,6 +557,37 @@
     return i >= 0 ? 'C’est l’une de vos priorités (n° ' + (i + 1) + ').' : '';
   }
 
+  function sourceDateLabel(source) {
+    const label = String(source && source.label || '');
+    const full = label.match(/\b\d{1,2}\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+20\d{2}\b/i);
+    const month = label.match(/\b(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+20\d{2}\b/i);
+    const numeric = label.match(/\b20\d{2}-\d{2}-\d{2}\b/);
+    return full ? full[0] : (numeric ? numeric[0] : (month ? month[0] : 'date non indiquée dans cette fiche'));
+  }
+
+  function questionSourcesHTML(question) {
+    const sources = (question.sourceIds || []).map(id => SOURCES.find(source => source.id === id)).filter(Boolean);
+    if (!sources.length) return '<p class="candidate-compare-sources">Aucune source associée à cette question dans les données actuelles.</p>';
+    return '<div class="candidate-compare-sources"><strong>Sources de contexte associées à la question</strong> — elles ne constituent pas encore une provenance individualisée de chaque codage.<ul>' + sources.map(source => '<li><a href="' + source.url + '" target="_blank" rel="noopener">' + source.label + '</a> <span>(' + sourceDateLabel(source) + ')</span></li>').join('') + '</ul></div>';
+  }
+
+  function whyMatchHTML(match) {
+    const answered = match.perQuestion.filter(item => item.available);
+    let html = '<section class="why-result" aria-labelledby="whyResultTitle"><h3 id="whyResultTitle">Pourquoi cette formation ressort</h3>';
+    html += '<p>Cette partie compare vos réponses de précision aux positions codées pour ' + match.party.short + '. Les codages restent éditoriaux et leur traçabilité complète est encore en cours de revue.</p>';
+    if (!answered.length) {
+      html += '<p class="confidence-note">Aucune réponse de précision comparable ne permet ici d’isoler des accords ou des écarts. Le classement repose surtout sur vos six repères thématiques.</p></section>';
+      return html;
+    }
+    const agreements = answered.slice().sort((a, b) => b.proximity - a.proximity).slice(0, 2);
+    const disagreements = answered.slice().sort((a, b) => a.proximity - b.proximity).slice(0, 2);
+    function renderEvidence(item, label) {
+      return '<article class="why-result-item"><strong>' + label + ' · ' + item.q.topic + '</strong><span>Votre réponse : ' + Scoring.stanceLabel(item.q, item.userPos).label + '</span><span>Codage affiché : ' + Scoring.stanceLabel(item.q, item.partyPos).label + '</span>' + (item.q.stanceNotes && item.q.stanceNotes[match.party.id] ? '<p>' + item.q.stanceNotes[match.party.id] + '</p>' : '') + questionSourcesHTML(item.q) + '</article>';
+    }
+    html += '<div class="why-result-list">' + agreements.map(item => renderEvidence(item, 'Accord le plus proche')).join('') + disagreements.map(item => renderEvidence(item, 'Écart le plus net')).join('') + '</div></section>';
+    return html;
+  }
+
   function departagerHTML(pair) {
     const a = pair[0], b = pair[1];
     const rows = [];
@@ -636,6 +700,7 @@
       }
       const partialCount = matches.filter(m => m.partial).length;
       if (partialCount) html += `<p class="confidence-note">${partialCount} formations ne sont pas classées, car leur couverture documentaire est trop faible ou trop incomplète sur vos réponses.</p>`;
+      if (ranked.length) html += whyMatchHTML(ranked[0]);
       html += `<div class="btn-row" style="margin-top:1rem"><button class="btn btn-ghost btn-sm" id="btnSeeAllParties">Voir les ${PARTIES.length} formations et leur détail</button></div></div>`;
       if (tiePair) html += departagerHTML(tiePair);
     }
@@ -665,6 +730,12 @@
     } else {
       html += `<p class="lede">Vous n’avez pas désigné de priorité : tous les thèmes comptent autant dans la comparaison aux partis.</p>`;
     }
+    html += `<button class="btn btn-ghost btn-sm" type="button" id="btnEditPriorities" aria-expanded="false" aria-controls="resultPriorityEditor">Changer mes priorités</button>
+      <div class="result-priority-editor" id="resultPriorityEditor" hidden>
+        <p>Choisissez jusqu’à trois thèmes. Cela change leur poids dans l’indice de proximité, pas vos réponses ni les positions des formations.</p>
+        <div class="result-priority-grid" id="resultPriorityGrid"></div>
+        <div class="btn-row"><button class="btn btn-primary btn-sm" type="button" id="btnApplyPriorities">Appliquer et recalculer</button><button class="btn btn-ghost btn-sm" type="button" id="btnCancelPriorities">Annuler</button></div>
+      </div>`;
     html += '</div>';
 
     html += `<div class="share-row">
@@ -678,6 +749,49 @@
     </div>`;
 
     root.innerHTML = html;
+    const editPriorities = document.getElementById('btnEditPriorities');
+    const priorityEditor = document.getElementById('resultPriorityEditor');
+    const priorityGrid = document.getElementById('resultPriorityGrid');
+    if (editPriorities && priorityEditor && priorityGrid) {
+      let draftPriorities = state.priorities.slice();
+      function renderDraftPriorities(focusKey) {
+        priorityGrid.innerHTML = DIM_KEYS.map(key => {
+          const rank = draftPriorities.indexOf(key);
+          return '<button type="button" data-dim="' + key + '" aria-pressed="' + (rank >= 0 ? 'true' : 'false') + '">' + (rank >= 0 ? (rank + 1) + '. ' : '') + DIMENSIONS[key].name + '</button>';
+        }).join('');
+        priorityGrid.querySelectorAll('button[data-dim]').forEach(button => button.addEventListener('click', () => {
+          const key = button.dataset.dim;
+          const index = draftPriorities.indexOf(key);
+          if (index >= 0) draftPriorities.splice(index, 1);
+          else if (draftPriorities.length < Scoring.MAX_PRIORITIES) draftPriorities.push(key);
+          else { showToast('3 priorités au maximum : retirez-en une d’abord'); return; }
+          renderDraftPriorities(key);
+          const next = priorityGrid.querySelector('[data-dim="' + key + '"]');
+          if (next) next.focus();
+        }));
+      }
+      editPriorities.addEventListener('click', () => {
+        draftPriorities = state.priorities.slice();
+        renderDraftPriorities();
+        priorityEditor.hidden = false;
+        editPriorities.setAttribute('aria-expanded', 'true');
+        const first = priorityGrid.querySelector('button');
+        if (first) first.focus();
+      });
+      document.getElementById('btnCancelPriorities').addEventListener('click', () => {
+        priorityEditor.hidden = true;
+        editPriorities.setAttribute('aria-expanded', 'false');
+        editPriorities.focus();
+      });
+      document.getElementById('btnApplyPriorities').addEventListener('click', () => {
+        state.priorities = draftPriorities.slice();
+        saveState();
+        computeResults();
+        renderResults();
+        const nextEdit = document.getElementById('btnEditPriorities');
+        if (nextEdit) nextEdit.focus();
+      });
+    }
     const exportBtn = document.getElementById('btnExportBadge');
     if (exportBtn) exportBtn.addEventListener('click', openExportModal);
     const goThemes = document.getElementById('btnGoThemes');
@@ -783,12 +897,12 @@
 
     // Titre
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 26px "Fraunces", Georgia, serif';
+    ctx.font = 'bold 26px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText('Votez bien ! · Présidentielle 2027', w / 2, 54);
 
     ctx.fillStyle = '#94A3B8';
-    ctx.font = '14px "Inter", sans-serif';
+    ctx.font = '14px Arial, sans-serif';
     ctx.fillText('Boussole électorale citoyenne indépendante', w / 2, 78);
 
     // Carte blanche centrale pour le résultat
@@ -798,20 +912,20 @@
     ctx.fill();
 
     ctx.fillStyle = '#C93948';
-    ctx.font = '800 12px "Inter", sans-serif';
+    ctx.font = '800 12px Arial, sans-serif';
     ctx.fillText('ORIENTATION GÉNÉRALE', w / 2, 132);
 
     ctx.fillStyle = '#14213D';
-    ctx.font = 'bold 30px "Fraunces", Georgia, serif';
+    ctx.font = 'bold 30px Georgia, serif';
     ctx.fillText(overall.label || 'Profil analysé', w / 2, 172);
 
     ctx.fillStyle = '#64748B';
-    ctx.font = '13px "Inter", sans-serif';
+    ctx.font = '13px Arial, sans-serif';
     ctx.fillText(`Indice de clarté : ${Math.round((overall.overallConfidence || 0.8) * 100)} %`, w / 2, 198);
 
     // 6 Thèmes majeurs
     ctx.textAlign = 'left';
-    ctx.font = 'bold 15px "Fraunces", Georgia, serif';
+    ctx.font = 'bold 15px Georgia, serif';
     ctx.fillStyle = '#E2E8F0';
     ctx.fillText('Profil par thèmes majeurs :', 40, 255);
 
@@ -823,7 +937,7 @@
       const pct = (score + 2) / 4;
 
       ctx.fillStyle = '#CBD5E1';
-      ctx.font = '600 13px "Inter", sans-serif';
+      ctx.font = '600 13px Arial, sans-serif';
       ctx.fillText(dim.name, 40, y);
 
       // Barre de fond
@@ -848,7 +962,7 @@
 
     y += 15;
     ctx.fillStyle = '#E2E8F0';
-    ctx.font = 'bold 15px "Fraunces", Georgia, serif';
+    ctx.font = 'bold 15px Georgia, serif';
     ctx.fillText('Formations les plus proches :', 40, y);
 
     y += 24;
@@ -859,11 +973,11 @@
       ctx.fill();
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 14px "Inter", sans-serif';
+    ctx.font = 'bold 14px Arial, sans-serif';
       ctx.fillText(`${idx + 1}. ${m.party.name}`, 55, y + 24);
 
       ctx.fillStyle = '#FF919A';
-      ctx.font = 'bold 16px "Fraunces", Georgia, serif';
+    ctx.font = 'bold 16px Georgia, serif';
       ctx.textAlign = 'right';
       ctx.fillText(`${m.matchPercent} %`, w - 55, y + 25);
       ctx.textAlign = 'left';
@@ -873,8 +987,9 @@
 
     // Bas de carte
     ctx.fillStyle = '#64748B';
-    ctx.font = '12px "Inter", sans-serif';
+    ctx.font = '12px Arial, sans-serif';
     ctx.textAlign = 'center';
+    ctx.fillText('Données vérifiées au ' + DATASET_VERIFIED_AT + ' · outil indicatif', w / 2, h - 40);
     ctx.fillText('Faites le quiz gratuit et anonyme sur www.votezbien2027.fr', w / 2, h - 22);
   }
 
@@ -1066,42 +1181,94 @@
     return '<section class="poll-trend-card" aria-labelledby="' + id + '-heading"><h3 id="' + id + '-heading">' + dataset.title + '</h3><p class="confidence-note">' + dataset.note + '</p><div class="poll-trend-scroll">' + svg + '</div>' + legend + table + '<p class="confidence-note poll-trend-source">Sources et détail des résultats : ' + sourceLinks + '</p></section>';
   }
 
+  function firstRoundPollRanges(waves) {
+    const stats = new Map();
+    waves.forEach(function(wave) {
+      (wave.results || []).forEach(function(result) {
+        const key = result.candidate;
+        if (!stats.has(key)) stats.set(key, { candidate:key, partyShort:result.partyShort || '', values:[], belowOne:false, marginRanges:[] });
+        const item = stats.get(key);
+        if (String(result.displayScore || '').trim().startsWith('<')) item.belowOne = true;
+        else if (typeof result.score === 'number' && Number.isFinite(result.score)) item.values.push(result.score);
+        if (Array.isArray(wave.marginRange)) item.marginRanges.push(wave.marginRange);
+      });
+    });
+    return Array.from(stats.values()).map(function(item) {
+      const min = item.values.length ? Math.min.apply(null, item.values) : null;
+      const max = item.values.length ? Math.max.apply(null, item.values) : null;
+      const marginLow = item.marginRanges.length ? Math.min.apply(null, item.marginRanges.map(range => range[0])) : null;
+      const marginHigh = item.marginRanges.length ? Math.max.apply(null, item.marginRanges.map(range => range[1])) : null;
+      const fmt = function(value) { return Number(value).toLocaleString('fr-FR', {maximumFractionDigits:1}); };
+      let range = item.belowOne && max !== null ? '<1 à ' + fmt(max) : (min === max ? fmt(min) : fmt(min) + ' à ' + fmt(max));
+      if (min === null) range = '<1';
+      return Object.assign(item, { range:range, waves:item.values.length + (item.belowOne ? 1 : 0), marginLow:marginLow, marginHigh:marginHigh });
+    }).sort(function(a,b) { return a.candidate.localeCompare(b.candidate, 'fr'); });
+  }
+
+  function marginEnvelope(detail) {
+    const ranges = (detail || []).map(function(item) {
+      const wave = POLLS.waves.find(function(candidate) { return candidate.notice === item.notice; });
+      return wave && Array.isArray(wave.marginRange) ? wave.marginRange : null;
+    }).filter(Boolean);
+    if (!ranges.length) return 'Marge par score et effectif utile : consulter les notices officielles.';
+    const low = Math.min.apply(null, ranges.map(range => range[0]));
+    const high = Math.max.apply(null, ranges.map(range => range[1]));
+    return 'Enveloppe des marges indiquées par les notices réunies : ± ' + Number(low).toLocaleString('fr-FR') + ' à ± ' + Number(high).toLocaleString('fr-FR') + ' points selon le score, l’institut et l’effectif utile; le détail de chaque base est dans la notice.';
+  }
+
+  function secondRoundPollRange(detail, key) {
+    const values = (detail || []).map(function(item) { return Number(item[key]); }).filter(Number.isFinite);
+    if (!values.length) return 'non documenté';
+    const low = Math.min.apply(null, values), high = Math.max.apply(null, values);
+    const fmt = function(value) { return Number(value).toLocaleString('fr-FR', {maximumFractionDigits:1}); };
+    return low === high ? fmt(low) + ' %' : fmt(low) + '–' + fmt(high) + ' %';
+  }
+
   function renderPolls() {
     const root = document.getElementById('pollsContent');
     if (!root || typeof POLLS === 'undefined') return;
     document.querySelectorAll('[data-poll-view]').forEach(function(btn) {
       btn.classList.toggle('sel', btn.dataset.pollView === pollView);
+      btn.setAttribute('aria-pressed', btn.dataset.pollView === pollView ? 'true' : 'false');
     });
+    if (typeof PollRules !== 'undefined' && PollRules.isEmbargoed(new Date())) {
+      root.innerHTML = '<section class="poll-embargo" role="status" aria-live="polite"><h2>Les résultats de sondages sont temporairement masqués</h2><p>La loi interdit la publication, la diffusion et le commentaire des sondages électoraux à partir de 0 h le samedi précédant chaque tour et jusqu’à la fermeture du dernier bureau de vote en métropole. Les résultats seront de nouveau affichés après cette période. <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006527710" target="_blank" rel="noopener">Lire l’article 11 de la loi du 19 juillet 1977</a>.</p></section>';
+      return;
+    }
     let html = '';
     if (pollView === 'first-round') {
-      html += '<div class="poll-aggregate-box"><div class="poll-average-header"><div><h2>Moyenne descriptive des intentions de vote</h2><p class="confidence-note">Actualisée au ' + POLLS.updatedAt + ' · ' + POLLS.aggregationNote + ' <a href="' + POLLS.sourceUrl + '" target="_blank" rel="noopener">Consulter les notices à la Commission des sondages</a></p></div><span class="quiz-duration">Moyenne descriptive</span></div><div class="poll-bars-list">';
-      POLLS.averageFirstRound.forEach(function(item) {
-        html += '<div class="poll-bar-item"><div class="poll-candidate-info"><strong>' + item.candidate + '</strong><span>' + (item.partyShort === '—' ? '' : item.partyShort + ' · ') + item.family + ' · moyenne de ' + item.waves + (item.waves > 1 ? ' enquêtes' : ' enquête') + '</span></div><div class="poll-bar-track" aria-hidden="true"><div class="poll-bar-fill" style="width:' + item.score + '%; background:' + (item.color || '#244B83') + '"></div></div><div class="poll-score-val" style="color:' + (item.color || 'var(--ink)') + '">' + Number(item.score).toLocaleString('fr-FR') + ' %</div></div>';
+      const latestWaves = POLLS.waves.slice().sort(function(a,b) { return String(b.publishedISO || '').localeCompare(String(a.publishedISO || '')); }).slice(0,4);
+      const ranges = firstRoundPollRanges(latestWaves);
+      html += '<div class="poll-aggregate-box"><div class="poll-average-header"><div><h2>Plages observées dans les quatre dernières enquêtes</h2><p class="confidence-note">Actualisé au ' + POLLS.updatedAt + '. Les hypothèses de candidatures et les dates de terrain diffèrent : ces plages ne constituent ni une moyenne, ni un classement, ni une tendance comparable. Une valeur « &lt;1 » reste une borne et n’est pas transformée en zéro. <a href="' + POLLS.sourceUrl + '" target="_blank" rel="noopener">Notices officielles à la Commission des sondages</a></p></div><span class="quiz-duration">Plages publiées</span></div><div class="poll-bars-list">';
+      ranges.forEach(function(item) {
+        html += '<div class="poll-bar-item poll-range-item"><div class="poll-candidate-info"><strong>' + item.candidate + '</strong><span>' + (item.partyShort === '—' ? '' : item.partyShort + ' · ') + item.waves + (item.waves > 1 ? ' mesures' : ' mesure') + '</span><small class="poll-margin-note">' + (item.marginLow === null ? 'Marge : voir la notice officielle.' : 'Enveloppe des marges de ces enquêtes : ± ' + Number(item.marginLow).toLocaleString('fr-FR') + ' à ± ' + Number(item.marginHigh).toLocaleString('fr-FR') + ' points selon le score et la base.') + '</small></div><span class="poll-range-value">' + item.range + ' %</span></div>';
       });
-      html += '</div><p class="confidence-note poll-scope-note">' + POLLS.aggregationScopeNote + '</p></div>';
-      html += pollTrendChartHTML(POLLS.trendSeries, 'poll-first-trend');
+      html += '</div><p class="confidence-note poll-scope-note">Les enquêtes utilisent des scénarios de candidature différents; les fourchettes agrègent uniquement les chiffres publiés pour chaque personnalité. Elles ne corrigent pas les différences de questionnaire, de terrain ou d’effectif.</p></div>';
+      html += '<p class="confidence-note">Pas de courbe moyenne hebdomadaire : les listes et les scénarios testés changent d’une enquête à l’autre. Les résultats par enquête, avec leur notice, sont disponibles dans « Détail des enquêtes ».</p>';
     } else if (pollView === 'second-round') {
-      html += '<div class="poll-aggregate-box"><h2>Duels de second tour mesurés</h2><p class="confidence-note">Moyennes simples des mesures de décembre présentées pour chaque duel. Les dates, instituts et sources sont indiqués ci-dessous. Une mesure unique reste présentée comme telle, sans extrapolation.</p><div class="duels-grid">';
+      html += '<div class="poll-aggregate-box"><h2>Plages observées dans les duels publiés</h2><p class="confidence-note">Les scores ci-dessous sont les minima et maxima directement lus dans les enquêtes listées. Les instituts, dates, échantillons et marges varient : ces plages ne constituent pas une moyenne ni une prévision.</p><div class="duels-grid">';
       POLLS.secondRoundDuels.forEach(function(d) {
-        const gap = Math.abs(d.candidateA.score - d.candidateB.score);
-        html += '<article class="duel-card"><h3>' + d.duel + '</h3><div class="duel-spread">Moyenne de ' + d.waves + (d.waves > 1 ? ' enquêtes' : ' enquête') + ' · écart de ' + gap.toLocaleString('fr-FR') + ' points</div><div class="duel-bars-wrap" style="--color-a:' + d.candidateA.color + '; --color-b:' + d.candidateB.color + '"><div class="duel-bar-a" style="width:' + d.candidateA.score + '%"></div><div class="duel-bar-b" style="width:' + d.candidateB.score + '%"></div></div><div class="duel-labels"><span style="color:' + d.candidateA.color + '">' + d.candidateA.name + ' : ' + Number(d.candidateA.score).toLocaleString('fr-FR') + ' %</span><span style="color:' + d.candidateB.color + '">' + d.candidateB.name + ' : ' + Number(d.candidateB.score).toLocaleString('fr-FR') + ' %</span></div>';
+        html += '<article class="duel-card"><h3>' + d.duel + '</h3><p class="poll-margin-note">' + marginEnvelope(d.detail) + '</p><p class="confidence-note">Les mesures ne sont pas moyennées; ouvrez le détail pour voir chaque résultat, sa base utile, sa marge déclarée et sa notice.</p>';
         if (d.detail && d.detail.length) {
           html += '<details class="duel-detail"><summary>Consulter les mesures utilisées</summary><ul>';
-          d.detail.forEach(function(x) { html += '<li><span>' + x.institute + '</span><span>' + x.date + '</span><strong>' + x.a + ' – ' + x.b + '</strong><a href="' + x.notice + '" target="_blank" rel="noopener">' + (x.sourceLabel || 'notice') + '</a></li>'; });
+          d.detail.forEach(function(x) {
+            const wave = POLLS.waves.find(function(w) { return w.notice === x.notice; });
+            const margin = wave && wave.marginNote ? wave.marginNote : 'Marge par score et effectif utile : voir la notice officielle.';
+            html += '<li><span>' + x.institute + '</span><span>' + x.date + '</span><strong>' + x.a + ' – ' + x.b + '</strong><small class="poll-margin-note">Marge : ' + margin + '</small><a href="' + x.notice + '" target="_blank" rel="noopener">' + (x.sourceLabel || 'notice officielle') + '</a></li>';
+          });
           html += '</ul></details>';
         }
         html += '</article>';
       });
       html += '</div></div>';
-      html += pollTrendChartHTML(POLLS.secondRoundTrend, 'poll-second-trend');
     } else {
-      html += '<div class="poll-aggregate-box"><h2>Les ' + POLLS.waves.length + ' enquêtes récentes détaillées</h2><p class="confidence-note">Les enquêtes et comptes rendus ci-dessous sont classés par date de publication. Le terrain peut précéder la publication de plusieurs jours. Les fourchettes issues de plusieurs scénarios sont affichées telles quelles et ne sont pas transformées en scores uniques. Une hypothèse de premier tour ne constitue pas une liste de candidatures validées.</p><div class="poll-wave-list">';
+      html += '<div class="poll-aggregate-box"><h2>Les ' + POLLS.waves.length + ' enquêtes récentes détaillées</h2><p class="confidence-note">Les enquêtes ci-dessous sont classées par date de publication; le terrain peut précéder la publication. Les fourchettes issues de plusieurs scénarios restent des fourchettes. Une hypothèse de premier tour ne constitue pas une liste de candidatures validées. Les marges indiquées sont celles que les notices permettent d’établir; lorsqu’elles varient selon le score ou l’effectif utile, la notice officielle donne le détail.</p><div class="poll-wave-list">';
       POLLS.waves.forEach(function(w) {
-        html += '<article class="poll-wave-card"><div class="poll-wave-head"><div><h3>' + w.institute + (w.sponsor ? ' pour ' + w.sponsor : '') + '</h3><p class="confidence-note">Publié le ' + w.publishedAt + ' · terrain : ' + w.terrain + '</p><p class="confidence-note">' + w.sampleLabel + '</p>' + (w.sampleNote ? '<p class="confidence-note">' + w.sampleNote + '</p>' : '') + '</div><span class="tc-party-badge">' + w.scenario + '</span></div><div class="poll-wave-results">';
+        html += '<article class="poll-wave-card"><div class="poll-wave-head"><div><h3>' + w.institute + (w.sponsor ? ' pour ' + w.sponsor : '') + '</h3><p class="confidence-note">Publié le ' + w.publishedAt + ' · terrain : ' + w.terrain + '</p><p class="confidence-note">' + w.sampleLabel + '</p><p class="poll-margin-note"><strong>Marge d’incertitude :</strong> ' + (w.marginNote || 'La notice fournit un tableau selon le score et l’effectif utile; voir le lien officiel ci-dessous.') + '</p><p class="poll-question-note">Question exacte et hypothèses de candidatures : voir le questionnaire et les tableaux de la notice officielle.</p>' + (w.sampleNote ? '<p class="confidence-note">' + w.sampleNote + '</p>' : '') + '</div><span class="tc-party-badge">' + w.scenario + '</span></div><div class="poll-wave-results">';
         w.results.forEach(function(r) {
           html += '<div class="poll-wave-result"><span>' + r.candidate + (r.partyShort ? ' <small>(' + r.partyShort + ')</small>' : '') + '</span><strong>' + (r.displayScore || Number(r.score).toLocaleString('fr-FR')) + ' %</strong></div>';
         });
-        html += '</div><p class="confidence-note poll-wave-source">Les chiffres dépendent de l’hypothèse et comportent une marge d’incertitude. <a href="' + w.notice + '" target="_blank" rel="noopener">' + (w.sourceLabel || 'Lire la notice officielle') + '</a></p></article>';
+        html += '</div><p class="confidence-note poll-wave-source"><a href="' + w.notice + '" target="_blank" rel="noopener">' + (w.sourceLabel || 'Lire la notice officielle de la Commission des sondages') + '</a></p></article>';
       });
       html += '</div></div>';
     }
@@ -1248,19 +1415,14 @@
     const list = directory.filter(item => !familyFilter || item.party.family === familyFilter);
     grid.innerHTML = list.map(({ party, match }) => {
 
-      const portrait = party.portraitFile
-        ? `<img class="party-photo" src="${portraitURL(party.portraitFile)}" alt="Portrait de ${party.personName}" width="100" height="128" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
-        : `<div class="party-photo portrait-placeholder" aria-hidden="true">${party.short}</div>`;
-      const photoCredit = party.portraitFile
-        ? `<span class="portrait-credit"><a href="${portraitPageURL(party.portraitFile)}" target="_blank" rel="noopener">Photo : ${party.portraitCredit}</a> · <a href="${party.portraitLicenseUrl}" target="_blank" rel="noopener">${party.portraitLicense}</a></span>`
-        : '';
+      const portrait = `<div class="party-photo portrait-placeholder" aria-hidden="true">${party.short}</div>`;
       const comparison = match
         ? `${matchRingHTML(match.matchPercent, 56)}<span class="match-caption">${captionFor(match)}</span>`
         : '<span class="party-unscored">À comparer après le questionnaire</span>';
 
       return `<article class="party-card">
         <div class="party-main">
-          <span class="party-portrait">${portrait}${photoCredit}</span>
+          <span class="party-portrait">${portrait}</span>
           <button class="party-card-text" data-party="${party.id}" aria-label="Ouvrir la fiche ${party.name}">
             <span class="party-family">${party.family}</span>
             <strong class="party-card-title">${party.name}</strong>
@@ -1296,14 +1458,6 @@
     if (compareButton) compareButton.hidden = false;
   }
 
-  function portraitURL(file) {
-    return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=480';
-  }
-
-  function portraitPageURL(file) {
-    return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_'));
-  }
-
   function openPartyDrawer(partyId) {
     const party = PARTIES.find(p => p.id === partyId);
     if (!party) return;
@@ -1322,9 +1476,7 @@
       intro = captionFor(match) + '.';
     }
 
-    const portrait = party.portraitFile
-      ? `<figure class="drawer-portrait"><img src="${portraitURL(party.portraitFile)}" alt="Portrait de ${party.personName}" width="90" height="116" loading="lazy" decoding="async"><figcaption><a href="${portraitPageURL(party.portraitFile)}" target="_blank" rel="noopener">${party.portraitCredit}</a> · <a href="${party.portraitLicenseUrl}" target="_blank" rel="noopener">${party.portraitLicense}</a></figcaption></figure>`
-      : '';
+    const portrait = `<figure class="drawer-portrait"><div class="party-photo portrait-placeholder" aria-hidden="true">${party.short}</div></figure>`;
     let html = `<div class="drawer-top">
       ${portrait}
       <div><p class="party-family" style="margin:0">${party.family}</p><h2 id="partyDrawerTitle" style="margin-bottom:.2rem">${party.name}</h2><strong>${party.personName}</strong><p class="party-person-role">${party.personRole}</p>${candidacyBadge(party)}</div>
@@ -1413,13 +1565,16 @@
     // Touches du Quiz
     const quizEl = document.getElementById('screen-quiz');
     if (quizEl && quizEl.classList.contains('active')) {
+      const scaleView = document.getElementById('viewScale');
       if (['1', '2', '3', '4', '5'].includes(e.key)) {
         const idx = parseInt(e.key, 10) - 1;
-        const btns = document.querySelectorAll('#scaleButtons .scale-btn');
+        const btns = scaleView.hidden
+          ? document.querySelectorAll('#choiceList .choice-btn')
+          : document.querySelectorAll('#scaleButtons .scale-btn');
         if (btns && btns[idx]) btns[idx].click();
       } else if (e.key === '0') {
-        const dk = document.getElementById('dkBtn');
-        if (dk && !document.getElementById('viewScale').hidden) dk.click();
+        const dk = scaleView.hidden ? document.getElementById('dkBtnChoice') : document.getElementById('dkBtn');
+        if (dk) dk.click();
       } else if (e.key === 'Enter') {
         const next = document.getElementById('btnNext');
         if (next && !next.disabled) next.click();
@@ -1456,6 +1611,17 @@
     };
     let html = '<div class="candidate-compare-selectors"><label for="compareCandidateA"><span>Premier candidat</span><select id="compareCandidateA">' + optionHTML(partyA.id) + '</select></label><label for="compareCandidateB"><span>Deuxième candidat</span><select id="compareCandidateB">' + optionHTML(partyB.id) + '</select></label></div>';
     html += '<div class="candidate-compare-intro"><p>Choisissez deux personnes pour comparer leurs positions publiques, réforme par réforme. Les réponses documentées et les points sans source suffisante sont signalés clairement.</p><p class="confidence-note">À ce stade, ce comparateur couvre les personnalités rattachées aux formations documentées. Il ne transforme pas les prétendants sans programme vérifiable en scores fictifs. La liste officielle des candidats est attendue le 19 mars 2027, selon le calendrier publié par le Gouvernement.</p></div>';
+    const comparisonRows = DEPARTAGE.map(function(q) {
+      const a = q.stances && q.stances[partyA.id], b = q.stances && q.stances[partyB.id];
+      return { q:q, a:a, b:b, known:typeof a === 'number' && typeof b === 'number', gap:typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) : 0 };
+    });
+    const differingRows = comparisonRows.filter(row => row.known && row.gap >= 0.26).sort((a,b) => b.gap - a.gap);
+    const unknownRows = comparisonRows.filter(row => !row.known).length;
+    html += '<section class="compare-differences" aria-labelledby="compareDifferencesTitle"><h2 id="compareDifferencesTitle">Leurs différences d’abord</h2>';
+    if (differingRows.length) {
+      html += '<p>' + differingRows.length + ' questions comportent des codages distincts dans cette version.</p><ul>' + differingRows.slice(0, 5).map(row => '<li><strong>' + row.q.topic + ' :</strong> ' + partyA.short + ' — ' + Scoring.stanceLabel(row.q, row.a).label + ' ; ' + partyB.short + ' — ' + Scoring.stanceLabel(row.q, row.b).label + '</li>').join('') + '</ul>';
+    } else html += '<p>Aucune différence documentée n’est ressortie dans les questions comparées.</p>';
+    html += '<p class="confidence-note">' + unknownRows + ' questions ont au moins une position non documentée. Les différences résument les codages affichés et ne remplacent pas la lecture des documents cités.</p></section>';
     html += '<div class="candidate-compare-identities"><article style="--party-color:' + partyA.color + '"><span class="party-family">' + partyA.family + ' · ' + partyA.short + '</span><h2>' + partyA.personName + '</h2><p>' + partyA.personRole + '</p><p class="confidence-note">' + partyA.status + '</p><a href="' + (partyA.program || partyA.site) + '" target="_blank" rel="noopener">Positions et programme public ↗</a></article><span class="candidate-compare-versus" aria-hidden="true">VS</span><article style="--party-color:' + partyB.color + '"><span class="party-family">' + partyB.family + ' · ' + partyB.short + '</span><h2>' + partyB.personName + '</h2><p>' + partyB.personRole + '</p><p class="confidence-note">' + partyB.status + '</p><a href="' + (partyB.program || partyB.site) + '" target="_blank" rel="noopener">Positions et programme public ↗</a></article></div>';
     html += '<section class="candidate-compare-details" aria-labelledby="compareDetailsTitle"><h2 id="compareDetailsTitle">Comparer les positions question par question</h2><p class="confidence-note">Les positions ci-dessous s’appuient sur les éléments publics cités dans l’onglet « Les programmes ». Une position non documentée reste affichée comme telle.</p>';
     DIM_KEYS.forEach(function(key, index) {
@@ -1468,7 +1634,7 @@
         const stanceA = Scoring.stanceLabel(q, valueA);
         const stanceB = Scoring.stanceLabel(q, valueB);
         const close = typeof valueA === 'number' && typeof valueB === 'number' && Math.abs(valueA - valueB) < 0.26;
-        html += '<article class="candidate-compare-question"><h3>' + q.q + '</h3>' + (q.plain ? '<p>' + q.plain + '</p>' : '') + '<div class="candidate-compare-answers"><div><strong>' + partyA.personName + '</strong><span class="' + (stanceA.known ? '' : 'is-unknown') + '">' + stanceA.label + '</span>' + (q.stanceNotes && q.stanceNotes[partyA.id] ? '<small>' + q.stanceNotes[partyA.id] + '</small>' : '') + '</div><div><strong>' + partyB.personName + '</strong><span class="' + (stanceB.known ? '' : 'is-unknown') + '">' + stanceB.label + '</span>' + (q.stanceNotes && q.stanceNotes[partyB.id] ? '<small>' + q.stanceNotes[partyB.id] + '</small>' : '') + '</div></div><p class="candidate-compare-difference">' + (stanceA.known && stanceB.known ? (close ? 'Les formations retiennent une position très proche sur ce point.' : 'Les positions codées prennent des orientations différentes sur ce point.') : 'La comparaison est incomplète : au moins une position n’est pas documentée.') + '</p></article>';
+        html += '<article class="candidate-compare-question"><h3>' + q.q + '</h3>' + (q.plain ? '<p>' + q.plain + '</p>' : '') + '<div class="candidate-compare-answers"><div><strong>' + partyA.personName + '</strong><span class="' + (stanceA.known ? '' : 'is-unknown') + '">' + stanceA.label + '</span>' + (q.stanceNotes && q.stanceNotes[partyA.id] ? '<small>' + q.stanceNotes[partyA.id] + '</small>' : '') + '</div><div><strong>' + partyB.personName + '</strong><span class="' + (stanceB.known ? '' : 'is-unknown') + '">' + stanceB.label + '</span>' + (q.stanceNotes && q.stanceNotes[partyB.id] ? '<small>' + q.stanceNotes[partyB.id] + '</small>' : '') + '</div></div><p class="candidate-compare-difference">' + (stanceA.known && stanceB.known ? (close ? 'Les formations retiennent une position très proche sur ce point.' : 'Les positions codées prennent des orientations différentes sur ce point.') : 'La comparaison est incomplète : au moins une position n’est pas documentée.') + '</p><details><summary>Sources de contexte et dates</summary>' + questionSourcesHTML(q) + '</details></article>';
       });
       html += '</div></details>';
     });
@@ -1711,4 +1877,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
 

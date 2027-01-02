@@ -72,6 +72,7 @@ function choiceTexts(env) { return Array.from(env.doc.querySelectorAll('#choiceL
 function answerChoice(env, pos) {
   const q = readChoice(env);
   if (pos === 'dk') { click(env, env.doc.getElementById('dkBtnChoice')); return q; }
+  if (pos === 'none') { click(env, env.doc.getElementById('btnNoneChoice')); return q; }
   click(env, Array.from(env.doc.querySelectorAll('#choiceList .choice-btn')).find(b => b.dataset.pos === String(pos)));
   return q;
 }
@@ -95,7 +96,7 @@ function nearestOption(q, target) {
 
 /* Pilote tout le parcours.
    opts.scale(q)      -> valeur sémantique | 'dk'   (22 questions)
-   opts.choice(q)     -> position d'option | 'dk'   (questions de départage)
+   opts.choice(q)     -> position d'option | 'dk' | 'none' (questions de départage)
    opts.priorities    -> thèmes à toucher au palier
    opts.stopAt        -> 'checkpoint' pour s'arrêter au palier */
 function drive(env, opts) {
@@ -146,3 +147,5 @@ function runner(title) {
 }
 
 module.exports = { D, S, makeDom, assertNoErrors, click, isActive, savedState, readScale, answerScale, readChoice, choiceTexts, answerChoice, makeAnswerer, nearestOption, drive, runner };
+
+

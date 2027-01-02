@@ -25,13 +25,19 @@ function toFirstChoice(env, priorities) {
     const fresh = makeDom({ seed: 2 }); await tick();
     test('sans réponse enregistrée, la bannière de reprise est masquée', () => {
       assert.strictEqual($(fresh, 'resumeBanner').hidden, true);
+      click(fresh, $(fresh, 'navQuiz'));
+      assert.strictEqual($(fresh, 'btnQuizResume').hidden, true, 'le bouton de reprise doit rester masqué sans réponses inachevées');
     });
     const env = makeDom({ seed: 3 }); startAndAnswer(env, 7);
     const stored = env.win.localStorage.getItem(KEY);
     test('l’état est enregistré après 7 réponses (question n° 8 en cours)', () => { const st = savedState(env); assert.strictEqual(st.index, 7); assert.strictEqual(Object.keys(st.answers).length, 7); });
     const env2 = makeDom({ seed: 99, storage: { [KEY]: stored } }); await tick();
-    test('la bannière de reprise s’affiche au chargement', () => assert.strictEqual($(env2, 'resumeBanner').hidden, false));
-    click(env2, $(env2, 'btnResume'));
+    test('la bannière de reprise s’affiche au chargement et le bouton est disponible dans l’écran Quiz', () => {
+      assert.strictEqual($(env2, 'resumeBanner').hidden, false);
+      click(env2, $(env2, 'navQuiz'));
+      assert.strictEqual($(env2, 'btnQuizResume').hidden, false);
+    });
+    click(env2, $(env2, 'btnQuizResume'));
     test('la reprise ramène à la question n° 8, dans le même ordre d’affichage', () => {
       assert.ok($(env2, 'progressLabel').textContent.startsWith('8 /')); assert.strictEqual(readScale(env2).shownA, readScale(env).shownA);
     });
@@ -61,6 +67,25 @@ function toFirstChoice(env, priorities) {
     test('une sauvegarde de l’ancienne version (v6, structure différente) est ignorée, sans erreur', () => assert.strictEqual($(old, 'resumeBanner').hidden, true));
     const bad1 = makeDom({ storage: { [KEY]: '{"phase":"main"}' } }); const bad2 = makeDom({ storage: { [KEY]: '{pas du json' } }); await tick();
     test('une sauvegarde incomplète ou illisible est ignorée sans planter l’application', () => { assert.strictEqual($(bad1, 'resumeBanner').hidden, true); assert.strictEqual($(bad2, 'resumeBanner').hidden, true); });
+  }
+
+  section('Réponses de précision : aucune option / je ne sais pas');
+  {
+    const env = makeDom({ seed: 31 }); toFirstChoice(env);
+    const q = readChoice(env);
+    answerChoice(env, 'none');
+    const st = savedState(env);
+    test('« Aucune de ces options » est une réponse distincte et ne compte pas comme « je ne sais pas »', () => {
+      assert.strictEqual(st.dpAnswers[q.id], 'none');
+      assert.strictEqual($(env, 'btnNoneChoice').getAttribute('aria-pressed'), 'true');
+      assert.strictEqual($(env, 'dkBtnChoice').getAttribute('aria-pressed'), 'false');
+    });
+    const resumed = makeDom({ seed: 32, storage: { [KEY]: env.win.localStorage.getItem(KEY) } }); await tick();
+    click(resumed, $(resumed, 'navQuiz')); click(resumed, $(resumed, 'btnQuizResume'));
+    test('la réponse « aucune option » reste sélectionnée après reprise', () => {
+      assert.strictEqual($(resumed, 'btnNoneChoice').getAttribute('aria-pressed'), 'true');
+      assert.strictEqual($(resumed, 'dkBtnChoice').getAttribute('aria-pressed'), 'false');
+    });
   }
 
   section('Navigation précédent / suivant');
@@ -165,3 +190,5 @@ function toFirstChoice(env, priorities) {
   test('aucune erreur JavaScript dans aucun de ces parcours', () => H.assertNoErrors());
   T.done();
 })();
+
+
