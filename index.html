@@ -22,9 +22,6 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 <script type="application/ld+json">
 {
@@ -60,23 +57,27 @@
       <img class="mark" src="./embleme-solidaire-192.png" alt="Emblème tricolore de Votez bien" width="36" height="36" decoding="async">
       Votez bien !
     </button>
-    <button class="navlink navlink-donate donate-quick" data-nav="donate" id="navDonateQuick">Faire un don</button>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Ouvrir le menu">
       <span class="nav-toggle-bar" aria-hidden="true"></span>
       <span class="nav-toggle-bar" aria-hidden="true"></span>
       <span class="nav-toggle-bar" aria-hidden="true"></span>
     </button>
     <nav id="mainNav" aria-label="Navigation principale">
-      <button class="navlink" data-nav="home" id="navHome">Accueil</button>
       <button class="navlink" data-nav="quizStart" id="navQuiz">Quiz</button>
       <button class="navlink" data-nav="results" id="navResults">Mon profil</button>
-      <button class="navlink" data-nav="themes" id="navThemes">Thèmes</button>
-      <button class="navlink" data-nav="polls" id="navPolls">Sondages</button>
-      <button class="navlink" data-nav="programs" id="navPrograms">Les programmes</button>
       <button class="navlink" data-nav="parties" id="navParties">Les partis</button>
-      <button class="navlink" data-nav="candidatures" id="navCandidatures">Candidatures</button>
-      <button class="navlink" data-nav="compare" id="navCompare">Comparer</button>
-      <button class="navlink navlink-donate" data-nav="donate" id="navDonate">Faire un don</button>
+      <button class="navlink" data-nav="polls" id="navPolls">Sondages</button>
+      <a class="navlink" href="/a-propos/" id="navAbout">À propos</a>
+      <details class="nav-more">
+        <summary class="navlink" aria-label="Ouvrir les autres rubriques">Explorer</summary>
+        <div class="nav-more-menu" aria-label="Autres rubriques">
+          <button class="navlink" data-nav="themes" id="navThemes">Thèmes</button>
+          <button class="navlink" data-nav="programs" id="navPrograms">Les programmes</button>
+          <button class="navlink" data-nav="candidatures" id="navCandidatures">Candidatures</button>
+          <button class="navlink" data-nav="compare" id="navCompare">Comparer</button>
+          <button class="navlink navlink-donate" data-nav="donate" id="navDonate">Faire un don</button>
+        </div>
+      </details>
     </nav>
   </header>
 
@@ -97,18 +98,19 @@
           <div class="hero-text">
             <p class="eyebrow-note">Présidentielle 2027 <span aria-hidden="true">·</span> 100 % gratuit, anonyme, sans compte</p>
             <h1 id="homeTitle">Quiz politique 2027 : <span class="accent">Vos idées face aux partis.</span></h1>
-            <p class="lede">Ce quiz politique indépendant rapproche vos réponses des positions publiques de <span data-count="parties">17</span> formations politiques et de leurs personnalités de référence. Explorez votre profil, les programmes documentés, les candidatures suivies et les sondages publiés.</p><p class="home-data-stamp">Informations vérifiées au 1er janvier 2027 · dernière enquête d’intentions de vote datée du 21 décembre (notice indexée sous le 20) · dates du scrutin annoncées le 23 décembre.</p>
-            <div class="duration-grid" aria-label="Durée estimée du questionnaire">
-              <div class="duration-card"><span class="duration-icon" aria-hidden="true">01</span><span><strong>Votre profil</strong><small><span data-count="questions">22</span> questions d’orientation · ~5 min</small></span></div>
-              <div class="duration-card"><span class="duration-icon" aria-hidden="true">02</span><span><strong>Préciser votre profil</strong><small>Jusqu’à 15 questions ciblées · ~4 min</small></span></div>
-            </div>
-            <p class="duration-total">La seconde étape s’arrête dès qu’une formation ressort nettement. Vos réponses restent sur votre appareil.</p>
+            <p class="lede">Ce quiz politique indépendant rapproche vos réponses des positions publiques de <span data-count="parties">17</span> formations politiques et de leurs personnalités de référence. Explorez votre profil, les programmes documentés, les candidatures suivies et les sondages publiés.</p>
             <div class="hero-actions btn-row">
               <button class="btn btn-brass" id="btnStart">Faire le quiz <span aria-hidden="true">→</span></button>
               <button class="btn btn-ghost" data-nav="themes">Explorer les <span data-count="themes">6</span> thèmes</button>
               <button class="btn btn-ghost" data-nav="polls">Baromètre des sondages</button>
               <a class="btn btn-ghost" href="/quiz-presidentielle-2027/">Découvrir le quiz</a>
             </div>
+            <p class="home-data-stamp">Informations vérifiées au 1er janvier 2027 · dernière enquête d’intentions de vote datée du 21 décembre (notice indexée sous le 20) · dates du scrutin annoncées le 23 décembre.</p>
+            <div class="duration-grid" aria-label="Durée estimée du questionnaire">
+              <div class="duration-card"><span class="duration-icon" aria-hidden="true">01</span><span><strong>Votre profil</strong><small><span data-count="questions">22</span> questions d’orientation · ~5 min</small></span></div>
+              <div class="duration-card"><span class="duration-icon" aria-hidden="true">02</span><span><strong>Préciser votre profil</strong><small>Jusqu’à 15 questions ciblées · ~4 min</small></span></div>
+            </div>
+            <p class="duration-total">La seconde étape s’arrête dès qu’une formation ressort nettement. Vos réponses restent sur votre appareil.</p>
             <div class="trust-row">
               <div><strong data-count="questions">22</strong>questions d’orientation</div>
               <div><strong>6</strong>axes du quiz</div>
@@ -171,7 +173,10 @@
 
           <div id="viewChoice" hidden>
             <div class="choice-list" id="choiceList" role="group" aria-label="Votre choix parmi les options"></div>
-            <div class="dk-row"><button class="dk-btn" id="dkBtnChoice" type="button">Aucune de ces options / je ne sais pas</button></div>
+            <div class="dk-row choice-uncertainty-actions">
+              <button class="dk-btn" id="btnNoneChoice" type="button" aria-pressed="false">Aucune de ces options</button>
+              <button class="dk-btn" id="dkBtnChoice" type="button" aria-pressed="false">Je ne sais pas / pas assez d’informations (Touche 0)</button>
+            </div>
           </div>
 
           <p class="plain-box" id="plainBox" hidden><strong>En clair :</strong> <span id="plainText"></span></p>
@@ -209,17 +214,17 @@
       <section class="screen" id="screen-polls" aria-labelledby="pollsTitle">
         <div class="section-kicker">Baromètre électoral 2027</div>
         <h1 id="pollsTitle">Les intentions de vote et synthèses des sondages</h1>
-        <p class="lede">Vérifiées au 1er janvier 2027 : dernières enquêtes d’intentions de vote, moyennes descriptives par personnalité, évolution hebdomadaire et duels de second tour avec leurs notices. Les hypothèses varient selon les instituts ; chaque moyenne indique son nombre de mesures.</p>
+        <p class="lede">Vérifiées au 1er janvier 2027 : fourchettes descriptives des intentions de vote, notices officielles et duels publiés. Les listes et les dates de terrain changent selon les instituts ; le site ne transforme pas ces scénarios en moyenne ou en prévision.</p>
 
         <div class="polls-notice-card">
           <span class="flag-mark" aria-hidden="true"></span>
-          <p><strong>Avertissement méthodologique légal (Loi du 19 juillet 1977) :</strong> Les intentions de vote ne constituent en aucun cas une prédiction du scrutin, mais une photographie des équilibres politiques au moment de l’enquête. Chaque vague est assortie de sa propre marge d’erreur, liée à l’échantillon.</p>
+          <p><strong>Lecture des sondages :</strong> une intention de vote décrit une réponse à un moment donné; ce n’est pas une prédiction du scrutin. Les marges dépendent du score et de l’effectif utile. La Commission demande que la notice rende lisibles les effectifs utiles après non-réponses et les marges correspondantes; lorsqu’une notice ne donne pas de marge distincte pour la base affichée, cette limite est indiquée.</p>
         </div>
 
         <div class="polls-controls">
-          <button class="filter-chip sel" data-poll-view="first-round">Premier tour · moyenne descriptive</button>
-          <button class="filter-chip" data-poll-view="second-round">Duels de 2nd tour</button>
-          <button class="filter-chip" data-poll-view="waves">Détail des 7 enquêtes récentes</button>
+          <button class="filter-chip sel" data-poll-view="first-round" aria-pressed="true">Premier tour · fourchettes observées</button>
+          <button class="filter-chip" data-poll-view="second-round" aria-pressed="false">Duels de 2nd tour</button>
+          <button class="filter-chip" data-poll-view="waves" aria-pressed="false">Détail des 14 enquêtes</button>
         </div>
 
         <div id="pollsContent"></div>
@@ -357,8 +362,11 @@
       <a href="https://www.votezbien2027.fr/faq/">FAQ</a>
       <a href="https://www.votezbien2027.fr/mentions-legales/">Mentions légales</a>
       <a href="https://www.votezbien2027.fr/confidentialite/">Confidentialité</a>
+      <a href="https://www.votezbien2027.fr/signaler-une-erreur/">Signaler une erreur</a>
+      <a href="https://www.votezbien2027.fr/journal-des-corrections/">Journal des corrections</a>
       <a href="https://www.votezbien2027.fr/#donate">Faire un don</a>
     </nav>
+    <button class="footer-clear-data" id="btnClearResponses" type="button">Effacer mes réponses</button>
   </footer>
 </div>
 
@@ -384,6 +392,7 @@
 </div>
 
 <script src="./data.js"></script>
+<script src="./poll-rules.js"></script>
 <script src="./themes-and-polls.js"></script>
 <script src="./scoring.js"></script>
 <script src="./app.js"></script>

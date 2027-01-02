@@ -1,3 +1,12 @@
+## V7.10.13 — transparence des sondages et accessibilité mobile
+
+- Les 14 enquêtes détaillées renvoient vers leurs notices de la Commission des sondages et affichent institut, commanditaire, terrain, taille d’échantillon, marge déclarée et lien vers le questionnaire. Les bases utiles et les marges non rattachées explicitement à une hypothèse sont précisées sans extrapolation.
+- Les moyennes inter-instituts et courbes hebdomadaires ne sont plus présentées comme si les scénarios étaient comparables. L’interface montre des plages directement observées et les détails par enquête; les duels gardent leurs mesures et leurs notices.
+- Ajout de tests de frontière pour le masquage légal des sondages, en heure de Paris, aux dates des deux tours prévus.
+- Les polices utilisent des familles locales; les portraits distants ont été remplacés par des monogrammes. La confidentialité décrit désormais le résumé partagé volontairement. Les fichiers d’icônes restent servis par le site.
+- Renouvellement du cache hors ligne et ajout des pages support, de `poll-rules.js` et des pages de signalement/journal à sa liste de préchargement.
+- Les limites restantes de licence des portraits, mentions de don et revue juridique sont consignées dans `docs/avancement.md`.
+
 ## V7.10.12 — vérification factuelle au 1er janvier 2027
 
 - Mise à jour des repères sur les retraites, le service national volontaire, les normes européennes sur les émissions des véhicules et le SMIC.
@@ -535,5 +544,6 @@ absence de test visuel réel sur différents appareils (aucun navigateur
 graphique n’était disponible pendant cette refonte : le rendu a été validé
 par un DOM simulé — fonctionnel, pas visuel — et par une relecture
 attentive du CSS responsive, pas par une capture d’écran).
+
 
 

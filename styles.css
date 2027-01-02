@@ -1,12 +1,12 @@
 /* ============================================================================
    VOTEZ BIEN ! — styles.css (Édition V7.5 Optimisée & Accessible)
-   Système de design civique tricolore, typographie Fraunces / Inter.
+   Système de design civique tricolore, typographie système sans ressource distante.
    Mode sombre natif, zéro dépendance externe bloquante, responsive multi-écrans.
    ========================================================================= */
 
 :root{
   --paper:#F3F6FA; --paper-raised:#FFFFFF;
-  --ink:#14213D; --ink-soft:#526078; --ink-faint:#8290A4;
+  --ink:#14213D; --ink-soft:#526078; --ink-muted:#526078; --ink-faint:#61718A;
   --brass:#C93948; --brass-deep:#A62534; --brass-pale:#FBE8EA;
   --line:#DCE3EC; --line-soft:#E9EEF4;
   --left:#A23B57; --left-pale:#F3E1E6;
@@ -15,8 +15,8 @@
   --good:#26734F; --good-pale:#DCEDE3; --warn:#8A5A12; --warn-pale:#FBF0DC;
   --radius-lg:22px; --radius-md:15px; --radius-sm:10px;
   --shadow-card:0 6px 20px rgba(20,33,61,.06);
-  --font-display:'Fraunces', ui-serif, Georgia, serif;
-  --font-body:'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display:Georgia, Cambria, 'Times New Roman', serif;
+  --font-body:Arial, Helvetica, ui-sans-serif, system-ui, sans-serif;
   --maxw:1120px;
   color-scheme: light dark;
 }
@@ -25,7 +25,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --paper:#0B132B; --paper-raised:#16233B;
-    --ink:#F1F5F9; --ink-soft:#94A3B8; --ink-faint:#64748B;
+    --ink:#F1F5F9; --ink-soft:#94A3B8; --ink-muted:#B8C6D9; --ink-faint:#94A3B8;
     --brass:#E64C5D; --brass-deep:#FF6B7A; --brass-pale:#2A1822;
     --line:#263852; --line-soft:#1C2B42;
     --left:#E26D89; --left-pale:#2E1A23;
@@ -37,6 +37,7 @@
 }
 
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html{scroll-behavior:smooth; scroll-padding-top:env(safe-area-inset-top,0px)}
 body{
   margin:0; background:var(--paper); color:var(--ink);
@@ -88,7 +89,7 @@ p{margin:0 0 .9em; max-width:64ch}
 .navlink{
   font-size:.88rem; color:var(--ink-soft); background:none; border:none; padding:.52rem .82rem;
   border-radius:999px; cursor:pointer; font-weight:600; transition:background .18s, color .18s;
-  white-space:nowrap;
+  white-space:nowrap; min-height:44px;
 }
 .navlink:hover:not(:disabled){background:var(--line-soft); color:var(--ink)}
 .navlink.active{background:var(--blue-deep); color:#fff; box-shadow:0 3px 10px rgba(21,43,77,.18)}
@@ -412,6 +413,7 @@ main{flex:1; width:100%}
 .drawer-top{display:flex; align-items:flex-start; gap:.85rem; margin-bottom:.8rem}
 .drawer-portrait{width:90px; flex:none; margin:0}
 .drawer-portrait img{width:90px; height:116px; object-fit:cover; border-radius:12px}
+.drawer-portrait .party-photo{width:90px;height:116px}
 .drawer-portrait figcaption{font-size:.58rem; line-height:1.3; color:var(--ink-faint); margin-top:.3rem}
 .source-row{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1rem}
 
@@ -451,6 +453,10 @@ table.compare th{background:var(--line-soft); font-family:var(--font-display); f
 
 /* Footer */
 footer{background:var(--blue-deep); color:#D6E0ED; padding:1.8rem 1.2rem; text-align:center; font-size:.84rem; border-top:4px solid transparent; border-image:linear-gradient(90deg,#244B83 0 33.33%,#fff 33.33% 66.66%,#C93948 66.66%) 1}
+.footer-clear-data{margin-top:.75rem;padding:.65rem .9rem;min-height:44px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.footer-clear-data:hover{background:rgba(255,255,255,.12)}
+.clear-local-answers{min-height:44px;padding:.7rem 1rem;border:1px solid var(--brass);border-radius:999px;background:var(--paper-raised);color:var(--brass-deep);font:inherit;font-weight:800;cursor:pointer}
+.clear-local-answers:hover{background:var(--brass-pale)}
 
 /* Responsive */
 @media(max-width:759px){
@@ -996,8 +1002,41 @@ footer{background:var(--blue-deep); color:#D6E0ED; padding:1.8rem 1.2rem; text-a
 .poll-trend-table th,.poll-trend-table td{padding:.45rem .55rem;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
 .poll-trend-table th:first-child{text-align:left;background:var(--paper-raised)}
 .poll-trend-table td small{color:var(--ink-muted);font-size:.72rem}
+.poll-range-item{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.poll-range-value{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.duel-range-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.75rem 0}
+.duel-range-values p{margin:0;padding:.65rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper-raised)}
+.duel-range-values strong,.duel-range-values span{display:block}
+.duel-range-values span{margin-top:.2rem;font-weight:750;font-variant-numeric:tabular-nums}
+.poll-embargo{margin:1rem 0;padding:1.15rem;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:var(--radius-md);background:var(--paper-raised)}
+.poll-embargo h2{margin:.1rem 0 .45rem;font-size:1.2rem}
+.poll-embargo p{margin:0;color:var(--ink-soft)}
+.poll-margin-note{margin:.45rem 0;color:var(--ink);font-weight:650}
+.poll-question-note{margin:.35rem 0;color:var(--ink-soft);font-size:.88rem}
+.poll-wave-source{margin-top:.7rem}
+.choice-uncertainty-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.choice-uncertainty-actions .dk-btn{flex:1 1 13rem}
+.why-result{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:var(--radius-md);background:var(--paper-raised)}
+.why-result h3{margin:0 0 .45rem}
+.why-result-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.why-result-item{padding:.75rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper)}
+.why-result-item strong,.why-result-item span{display:block}
+.why-result-item span{margin-top:.25rem;color:var(--ink-soft)}
+.why-result-sources{margin-top:.5rem;font-size:.82rem}
+.result-priority-editor{margin-top:.9rem;padding:1rem;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--paper)}
+.result-priority-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.75rem 0}
+.result-priority-grid button{min-height:44px;padding:.65rem .75rem;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper-raised);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.result-priority-grid button[aria-pressed="true"]{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);font-weight:750}
+.compare-differences{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:var(--radius-md);background:var(--paper-raised)}
+.compare-differences ul{margin:.4rem 0;padding-left:1.2rem}
+.compare-differences li{margin:.4rem 0}
+.candidate-compare-sources{margin:.6rem 0 0;padding:.65rem;border-top:1px solid var(--line);font-size:.8rem}
+.candidate-compare-sources ul{margin:.25rem 0;padding-left:1.1rem}
+.candidate-compare-sources li{margin:.25rem 0}
+@media(max-width:520px){.why-result-list,.result-priority-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.poll-trend-card{padding:.8rem}.poll-trend-legend{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.poll-trend-legend{grid-template-columns:1fr}.poll-trend-table{min-width:900px}}
+@media(max-width:520px){.duel-range-values{grid-template-columns:1fr}}
 
 /* Détail cliquable des positions par candidat et par thème */
 .theme-candidate-trigger{display:inline;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:1rem;font-weight:800;text-align:left;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.18em;cursor:pointer}
@@ -1025,3 +1064,5 @@ footer{background:var(--blue-deep); color:#D6E0ED; padding:1.8rem 1.2rem; text-a
 
 .theme-candidate-card-action{width:100%;justify-content:center;gap:.45rem;margin:.75rem 0 .55rem;border-color:var(--blue);color:var(--blue);font-weight:800}
 .theme-candidate-card-action:hover{background:var(--line-soft);border-color:var(--blue)}
+
+

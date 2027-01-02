@@ -54,11 +54,7 @@
 <img src="../embleme-solidaire-192.png" alt="Emblème tricolore de Votez bien" width="44" height="44" decoding="async">
 <span>Votez bien !</span>
 </a>
-<nav aria-label="Navigation principale">
-<a href="/">Accueil</a>
-<a href="/quiz-presidentielle-2027/">Quiz</a>
-<a href="/#compare">Comparer</a>
-</nav>
+<nav aria-label="Navigation principale"><a href="/#quizStart">Quiz</a><a href="/#results">Mon profil</a><a href="/#parties">Les partis</a><a href="/#polls">Sondages</a><a href="/a-propos/">À propos</a></nav>
 </header>
 <main id="main" class="page-wrap">
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="https://www.votezbien2027.fr/">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">Confidentialité et données du quiz</span></nav>
@@ -67,8 +63,12 @@
 <p class="lead">Le quiz conserve vos réponses dans le stockage local de votre navigateur afin de calculer votre résultat et de vous permettre de reprendre votre parcours. Le code du site ne les envoie pas au serveur.</p>
 <section>
 <h2>Réponses et progression</h2>
-<p>Vos réponses peuvent révéler vos opinions politiques. Elles sont enregistrées sur votre appareil dans le stockage local du navigateur, sans création de compte. L’application les utilise pour calculer le résultat et garder votre progression; l’éditeur ne peut pas les consulter depuis le site. Elles restent dans le navigateur jusqu’à ce que vous effaciez les données de ce site dans ses réglages. Le quiz ne propose pas de bouton distinct de suppression.</p>
-<p>Le site n’intègre pas de publicité ni de mesure d’audience dans son code. Il charge toutefois les polices Google Fonts et certains portraits depuis Wikimedia Commons. Ces requêtes transmettent aux services concernés les informations techniques habituelles d’une requête web, comme votre adresse IP, mais pas vos réponses au quiz.</p>
+<p>Vos réponses peuvent révéler vos opinions politiques. Elles sont enregistrées sur votre appareil dans le stockage local du navigateur, sans création de compte. L’application les utilise pour calculer le résultat et garder votre progression; le code du site ne les envoie pas à son serveur. Les réponses et résultats ne sont pas ajoutés à l’adresse de la page : le fragment d’URL sert seulement à retrouver l’écran ouvert.</p>
+<p>Le site n’intègre pas de publicité ni de mesure d’audience dans son code. La page principale utilise les polices déjà disponibles sur votre appareil et affiche des monogrammes à la place des portraits distants; elle ne charge donc pas de polices Google ni de portraits depuis Wikimedia Commons. Les liens externes ne sont sollicités que si vous choisissez de les ouvrir.</p>
+<p>Si vous choisissez « Copier un résumé » dans votre profil, le texte partagé contient votre orientation générale et vos six repères thématiques. Il n’inclut pas vos réponses question par question ni un lien vers votre profil. La copie ou le partage ne s’effectue qu’après votre action; l’application ne transmet pas ce résumé à son serveur.</p>
+<p>Le bouton ci-dessous efface la progression et les réponses enregistrées par le quiz dans ce navigateur. Il n’efface pas l’historique, les journaux d’hébergement ni les données gérées par un service que vous ouvrez séparément.</p>
+<button class="clear-local-answers" id="clearLocalAnswers" type="button">Effacer mes réponses</button>
+<p id="clearLocalAnswersStatus" role="status" aria-live="polite"></p>
 </section>
 <section>
 <h2>Hébergement et services externes</h2>
@@ -78,7 +78,7 @@
 </section>
 <section>
 <h2>Maîtriser vos données</h2>
-<p>Pour effacer les réponses du quiz, supprimez les données de stockage de votre navigateur pour votezbien2027.fr. Pour les journaux d’hébergement ou les traitements réalisés par un service externe, consultez la politique de confidentialité du fournisseur concerné et ses moyens de contact.</p>
+<p>Vous pouvez aussi effacer les données du site depuis les réglages de votre navigateur. Pour les journaux d’hébergement ou les traitements réalisés par un service externe, consultez la politique de confidentialité du fournisseur concerné et ses moyens de contact.</p>
 <p>Pour en savoir plus sur vos droits et la protection des données, consultez les <a href="https://www.cnil.fr/fr/passer-laction/rgpd-les-premieres-etapes">repères de la CNIL</a> et les <a href="https://www.votezbien2027.fr/mentions-legales/">mentions légales</a> de Votez bien.</p>
 </section>
 </article>
@@ -96,7 +96,20 @@
 <a href="/a-propos/">À propos</a>
 <a href="/mentions-legales/">Mentions légales</a>
 <a href="/confidentialite/">Confidentialité</a>
-</nav>
+<a href="/signaler-une-erreur/">Signaler une erreur</a><a href="/journal-des-corrections/">Journal des corrections</a></nav>
 </footer>
+<script>
+  document.getElementById('clearLocalAnswers').addEventListener('click', function () {
+    if (!window.confirm('Effacer les réponses et la progression enregistrées sur cet appareil ?')) return;
+    try {
+      localStorage.removeItem('votezbien:v7:state');
+      document.getElementById('clearLocalAnswersStatus').textContent = 'Les réponses et la progression ont été effacées de ce navigateur.';
+    } catch (error) {
+      document.getElementById('clearLocalAnswersStatus').textContent = 'Le stockage local est indisponible. Effacez les données de ce site dans les réglages du navigateur.';
+    }
+  });
+</script>
 </body>
 </html>
+
+

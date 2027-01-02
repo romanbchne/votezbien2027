@@ -213,6 +213,7 @@ section('Proximité sur une question de départage');
   });
   test('« je ne sais pas » ou position non codée : aucune preuve (exclu, jamais compté contre)', () => {
     const dk = mk('lfi', 'dk').perQuestion[0]; assert.strictEqual(dk.available, false);
+    const none = mk('lfi', 'none').perQuestion[0]; assert.strictEqual(none.available, false); assert.strictEqual(none.reason, 'no-matching-option');
     const noStance = S.computePartyMatch(userFr, P('udr'), { departageAnswers: { [q.id]: 1 } }).perQuestion[0];
     assert.strictEqual(noStance.available, false); assert.strictEqual(noStance.reason, 'party-unknown');
   });
@@ -339,3 +340,5 @@ section('Ordre aléatoire : équilibre et absence de motif');
 }
 
 T.done();
+
+
